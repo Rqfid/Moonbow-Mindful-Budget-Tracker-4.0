@@ -1,0 +1,484 @@
+/* ── Challenge Type System & Filter Chips ── */
+.challenge-type-chips {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.challenge-type-chip {
+    padding: 6px 13px;
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-beige);
+    cursor: pointer;
+    font-size: 0.82em;
+    font-weight: bold;
+    transition: all 0.25s;
+    font-family: Georgia, serif;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.challenge-type-chip.active,
+.challenge-type-chip.selected {
+    background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+    border-color: #d4af37;
+    color: white;
+}
+
+.challenge-type-chip:active { transform: scale(0.93); }
+
+/* ── Active Challenge Tracker Card ── */
+.active-challenge-card {
+    background: linear-gradient(135deg, #2A3F54 0%, #1E2A38 100%);
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(42,63,84,0.35);
+}
+
+/* ── Reward Budget Calculator ── */
+/* .reward-budget-card → lihat blok "REWARD PAGE" di akhir <style> */
+
+.reward-budget-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.reward-budget-input-row input {
+    min-width: 0; /* izinkan input menyusut, jangan dorong "/ bulan" keluar */
+}
+
+.reward-budget-suffix {
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-right: 2px;
+}
+
+/* Ringkasan budget (Sisa + meter, Budget, Dipakai) → blok "REWARD PAGE"; nominal besar tetap tidak terpotong karena angka boleh membungkus. */
+
+/* ── Achievement Category Chips ── */
+.achievement-category-chips {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.achievement-chip {
+    padding: 6px 13px;
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-beige);
+    cursor: pointer;
+    font-size: 0.82em;
+    font-weight: bold;
+    transition: all 0.25s;
+    font-family: Georgia, serif;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.achievement-chip.active,
+.achievement-chip.selected {
+    background: linear-gradient(135deg, #6b48a3 0%, #9b6ec7 100%);
+    border-color: #6b48a3;
+    color: white;
+}
+
+.achievement-chip:active { transform: scale(0.93); }
+
+/* ── Streak System ── */
+.streak-banner {
+    background: linear-gradient(135deg, #1E2A38 0%, #2A3F54 100%);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.streak-count {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.streak-flame {
+    font-size: 1.8em;
+    line-height: 1;
+}
+
+.streak-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #f4d03f;
+    line-height: 1;
+}
+
+.streak-label {
+    font-size: 0.75em;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+
+.streak-milestone {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.milestone-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: bold;
+    border: 2px solid;
+    white-space: nowrap;
+}
+
+.milestone-badge.unlocked {
+    background: #f4d03f;
+    border-color: #f4d03f;
+    color: #1E2A38;
+}
+
+.milestone-badge.locked {
+    background: transparent;
+    border-color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.35);
+}
+
+.streak-next {
+    font-size: 0.78em;
+    color: rgba(255,255,255,0.55);
+    font-style: italic;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* ── Reward Tier Badges ── */
+.tier-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 0.78em;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.tier-micro  { background: #deeae7; color: #3a6558; }
+.tier-small  { background: #d1ecf1; color: #0c5460; }
+.tier-medium { background: #fff3cd; color: #856404; }
+.tier-big    { background: #e8d5f5; color: #4a148c; }
+
+body.dark-mode .tier-micro  { background: #1a3a24; color: #67c1a7; }
+body.dark-mode .tier-small  { background: #1a3040; color: #56cfe1; }
+body.dark-mode .tier-medium { background: #3a2e10; color: #f4d03f; }
+body.dark-mode .tier-big    { background: #2e1a40; color: #c39bd3; }
+
+/* ── Emotion Tag Chips ── */
+.emotion-tag-chips {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.emotion-chip {
+    padding: 7px 13px;
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-beige);
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: all 0.2s;
+    font-family: Georgia, serif;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.emotion-chip.selected {
+    border-color: #d4af37;
+    background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+    color: white;
+    transform: scale(1.05);
+}
+
+.emotion-chip:active { transform: scale(0.95); }
+
+.emotion-display {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 0.78em;
+    background: rgba(212,175,55,0.12);
+    border: 1px solid rgba(212,175,55,0.3);
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+/* ── Linked Rewards Panel (on Saving Goal card) ── */
+.linked-rewards-panel {
+    margin-top: 18px;
+    padding: 14px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    border-left: 4px solid #d4af37;
+}
+
+.linked-rewards-title {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+}
+
+.linked-reward-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-white);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 8px;
+}
+
+.linked-reward-row:last-child { margin-bottom: 0; }
+
+.linked-reward-info { flex: 1; min-width: 0; }
+
+.linked-reward-name {
+    font-weight: bold;
+    font-size: 0.92em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.linked-reward-reason {
+    font-size: 0.76em;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.linked-reward-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.linked-reward-cost {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #d4af37;
+    white-space: nowrap;
+}
+
+/* ── Done / Claimed Button & State ── */
+.done-btn {
+    padding: 6px 14px;
+    border: 2px solid #4d8f7c;
+    border-radius: 8px;
+    background: transparent;
+    color: #4d8f7c;
+    font-size: 0.82em;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.done-btn:active { transform: scale(0.94); }
+
+.done-btn.claimed {
+    background: #4d8f7c;
+    color: white;
+    border-color: #4d8f7c;
+}
+
+body.dark-mode .done-btn {
+    border-color: #67c1a7;
+    color: #67c1a7;
+}
+
+body.dark-mode .done-btn.claimed {
+    background: #4d8f7c;
+    border-color: #4d8f7c;
+    color: white;
+}
+
+/* .reward-item.claimed-item → lihat blok "REWARD PAGE" */
+
+.claimed-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 0.78em;
+    font-weight: bold;
+    background: rgba(77,143,124,0.12);
+    border: 1px solid rgba(77,143,124,0.3);
+    color: #4d8f7c;
+    margin-top: 6px;
+}
+
+body.dark-mode .claimed-stamp {
+    background: rgba(103,193,167,0.12);
+    border-color: rgba(103,193,167,0.3);
+    color: #67c1a7;
+}
+
+.linked-reward-source {
+    font-size: 0.7em;
+    padding: 2px 7px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.linked-reward-source.personal {
+    background: rgba(107,72,163,0.12);
+    color: #6b48a3;
+    border: 1px solid rgba(107,72,163,0.2);
+}
+
+.linked-reward-source.challenge {
+    background: rgba(42,63,84,0.1);
+    color: #2A3F54;
+    border: 1px solid rgba(42,63,84,0.18);
+}
+
+body.dark-mode .linked-reward-source.personal {
+    background: rgba(155,110,199,0.18);
+    color: #c39bd3;
+    border-color: rgba(155,110,199,0.3);
+}
+
+body.dark-mode .linked-reward-source.challenge {
+    background: rgba(100,150,200,0.15);
+    color: #90bce8;
+    border-color: rgba(100,150,200,0.25);
+}
+
+/* ── Link to Habit/Goal ── */
+.link-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+}
+
+.link-select:focus {
+    outline: none;
+    border-color: #d4af37;
+}
+
+.link-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.78em;
+    font-weight: bold;
+    margin-top: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid;
+}
+
+.link-badge.saving {
+    background: rgba(77,143,124,0.1);
+    border-color: rgba(77,143,124,0.35);
+    color: #1a7a35;
+}
+
+.link-badge.challenge {
+    background: rgba(42,63,84,0.1);
+    border-color: rgba(42,63,84,0.35);
+    color: #2A3F54;
+}
+
+body.dark-mode .link-badge.saving {
+    background: rgba(77,143,124,0.15);
+    border-color: rgba(77,143,124,0.4);
+    color: #67c1a7;
+}
+
+body.dark-mode .link-badge.challenge {
+    background: rgba(100,150,200,0.15);
+    border-color: rgba(100,150,200,0.35);
+    color: #90bce8;
+}
+
+.link-badge:active { transform: scale(0.96); }
+
+/* Cost Tracker 4-col variant for Personal */
+.reward-cost-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* ── Reward page (Challenge + Personal digabung, toggle 2 tab) ── */
+.reward-pane { display: none; }
+.reward-pane.active { display: block; }
+
+/* ── Personal Reward Cost Tracker ── */
+.reward-cost-tracker {
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.reward-cost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.reward-cost-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: var(--bg-white);
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+}

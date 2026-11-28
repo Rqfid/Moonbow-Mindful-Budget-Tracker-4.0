@@ -1,0 +1,340 @@
+/* ── Universal Animation Classes ── */
+
+/* Shimmer effect for any button */
+.shimmer-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.shimmer-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+    pointer-events: none;
+}
+
+body.dark-mode .shimmer-btn::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+}
+
+/* Page slide-in animation */
+.page-slide-in {
+    animation: pageSlideIn 0.5s ease-out;
+}
+
+@keyframes pageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Glow hover effect for interactive elements */
+.glow-hover {
+    transition: all 0.3s ease;
+}
+
+.glow-hover:hover {
+    box-shadow: 0 0 15px rgba(222,203,180,0.4),
+                0 0 25px rgba(222,203,180,0.2);
+    transform: translateY(-2px);
+}
+
+/* Section fade-in animation */
+.section-fade-in {
+    animation: sectionFadeIn 0.6s ease-out;
+}
+
+@keyframes sectionFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.saving-goal-block {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    animation: slideIn 0.5s ease;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* S8: Completed state — gold border + glow */
+.saving-goal-block.goal-completed {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(222,203,180,0.15), var(--shadow-sm);
+}
+
+/* S8: Banner di dalam card saat completed */
+.saving-complete-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: rgba(212,175,55,0.10);
+    border: 1px solid rgba(212,175,55,0.35);
+    border-radius: 10px;
+}
+.saving-complete-banner span {
+    font-size: 0.78em;
+    color: #b8962e;
+    font-style: italic;
+    line-height: 1.4;
+}
+body.dark-mode .saving-complete-banner span { color: #d4af37; }
+.saving-complete-banner button {
+    flex-shrink: 0;
+    background: #d4af37;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 0.75em;
+    font-family: Georgia, serif;
+    cursor: pointer;
+    font-weight: bold;
+    transition: opacity 0.2s;
+}
+.saving-complete-banner button:active { opacity: 0.7; }
+
+
+.saving-goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.saving-goal-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.delete-goal-btn {
+    background: #c9825f;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    font-family: Georgia, serif;
+    transition: all 0.3s;
+}
+
+
+/* ── Welcome Page Styling ── */
+
+.welcome-hero {
+    text-align: center;
+    padding: 40px 20px;
+    margin-bottom: 40px;
+}
+
+.welcome-moon {
+    margin-bottom: 20px;
+    animation: welcomeMoonFloat 6s ease-in-out infinite;
+}
+
+.welcome-moon-img {
+    width: 132px;
+    max-width: 60%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    filter: drop-shadow(0 4px 14px rgba(42, 63, 84, 0.35));
+}
+
+.brand-logo-icon {
+    height: 1.4em;
+    width: auto;
+    vertical-align: -0.3em;
+    margin-right: 4px;
+}
+
+@keyframes welcomeMoonFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+}
+
+.philosophy-box {
+    background: linear-gradient(135deg, var(--bg-beige) 0%, var(--bg-white) 100%);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    padding: 30px;
+    margin: 30px 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.philosophy-quote {
+    font-family: 'Palatino Linotype', Palatino, Georgia, serif;
+    font-size: 1.15em;
+    line-height: 1.8;
+    color: var(--text-primary);
+    font-style: italic;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.philosophy-author {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    margin-top: 15px;
+}
+
+.guide-nav-card {
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.guide-nav-card:hover {
+    background: var(--bg-white);
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1),
+                0 0 15px rgba(222,203,180,0.25);
+    border-color: #d4af37;
+}
+
+.guide-nav-icon {
+    font-size: 2.5em;
+    flex-shrink: 0;
+}
+
+.guide-nav-content {
+    flex: 1;
+}
+
+.guide-nav-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.guide-nav-desc {
+    font-size: 0.85em;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* ── Onboarding Checklist ── */
+.onboard-checklist-card {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 30px;
+}
+.onboard-progress-track {
+    height: 8px;
+    background: var(--bg-beige-darker);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0 18px;
+}
+.onboard-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2A3F54, #d4af37);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+.onboard-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-beige);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+.onboard-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(222,203,180,0.3), transparent);
+    transition: left 0.5s ease;
+    pointer-events: none;
+}
+.onboard-item:hover::before { left: 100%; }
+.onboard-item:active {
+    transform: scale(0.98);
+    border-color: #DECBB4;
+    box-shadow: 0 0 0 3px rgba(222,203,180,0.25), 0 0 12px rgba(222,203,180,0.35);
+}
+.onboard-item.done {
+    background: linear-gradient(135deg, rgba(42,63,84,0.06), rgba(212,175,55,0.06));
+    border-color: #d4af37;
+    box-shadow: 0 0 8px rgba(222,203,180,0.2);
+}
+.onboard-checkmark {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8em;
+    transition: all 0.25s;
+}
+.onboard-item.done .onboard-checkmark {
+    background: #d4af37;
+    border-color: #d4af37;
+    color: white;
+}
+.onboard-item-text {
+    flex: 1;
+    font-size: 0.88em;
+    color: var(--text-primary);
+}
+.onboard-item.done .onboard-item-text {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+    text-decoration-color: rgba(212,175,55,0.5);
+}
+.onboard-item-arrow {
+    flex-shrink: 0;
+    opacity: 0.4;
+    font-size: 0.9em;
+}
+
+/* Onboarding overlay modal — muncul otomatis sekali untuk user baru */
+.onboard-welcome-dialog {
+    max-width: 380px;
+}

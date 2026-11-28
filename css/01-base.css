@@ -1,0 +1,132 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    tap-highlight-color: transparent;
+}
+
+:root {
+    --bg-primary: linear-gradient(135deg, #FDF9F3 0%, #F5F0E9 100%);
+    --bg-white: white;
+    --bg-beige: #FDF9F3;
+    --bg-beige-dark: #E8D9C0;
+    --bg-beige-darker: #D9C7B0;
+    --text-primary: #1E2A38;
+    --text-secondary: #666;
+    --text-tertiary: #999;
+    --border-color: #E8D9C0;
+    --shadow-sm: 0 5px 15px rgba(0,0,0,0.08);
+    --shadow-md: 0 10px 30px rgba(0,0,0,0.1);
+    --glass-bg: rgba(255,255,255,0.55);
+    --glass-bg-soft: rgba(255,255,255,0.4);
+    --glass-border: rgba(255,255,255,0.65);
+    --glass-shadow: 0 8px 32px rgba(31,38,80,0.15), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+body.dark-mode {
+    --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    --bg-white: #1e2a3a;
+    --bg-beige: #2a3447;
+    --bg-beige-dark: #3d4a5c;
+    --bg-beige-darker: #505d6f;
+    --text-primary: #e8e8e8;
+    --text-secondary: #b8b8b8;
+    --text-tertiary: #888;
+    --border-color: #3d4a5c;
+    --shadow-sm: 0 5px 15px rgba(0,0,0,0.3);
+    --shadow-md: 0 10px 30px rgba(0,0,0,0.5);
+    --glass-bg: rgba(30,42,58,0.55);
+    --glass-bg-soft: rgba(61,74,92,0.35);
+    --glass-border: rgba(255,255,255,0.1);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ── Annual Overview: Data Source Markers ── */
+.annual-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.annual-input-wrap .source-dot {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.65em;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.75;
+}
+/* Auto-fill from Cash Flow — teal border */
+input.annual-cf-auto {
+    border-color: #4db6ac !important;
+    background: rgba(77,182,172,0.07) !important;
+}
+body.dark-mode input.annual-cf-auto {
+    border-color: #4db6ac !important;
+    background: rgba(77,182,172,0.13) !important;
+}
+/* Manual entry / overridden — gold border (default Moonbow style, subtle) */
+input.annual-manual {
+    border-color: #d4af37 !important;
+    background: rgba(212,175,55,0.06) !important;
+}
+body.dark-mode input.annual-manual {
+    border-color: #d4af37 !important;
+    background: rgba(212,175,55,0.10) !important;
+}
+/* Legend pill */
+.annual-source-legend {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.72em;
+    color: var(--text-tertiary);
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+.annual-source-legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.legend-dot.cf   { background: #4db6ac; }
+.legend-dot.man  { background: #d4af37; }
+
+body {
+    font-family: Georgia, serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    padding: 15px 0;
+    padding-top: 15px;
+    padding-top: calc(15px + env(safe-area-inset-top));
+    padding-bottom: calc(15px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+    transition: all 0.3s ease;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Tetap izinkan select/copy-paste pada elemen input teks —
+   supaya user masih bisa menyalin catatan/refleksi mereka sendiri */
+input, textarea, select {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+
+.container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 15px;
+}

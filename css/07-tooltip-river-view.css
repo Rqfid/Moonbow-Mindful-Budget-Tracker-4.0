@@ -1,0 +1,353 @@
+/* ══════════════════════════════════════════════
+   ℹ️ INFO TOOLTIP — sistem universal untuk
+   menjelaskan fitur kompleks tepat di tempatnya,
+   terpisah dari modal FAQ. Dipasang lewat ikon
+   kecil "ⓘ" di sebelah label fitur; tap untuk buka,
+   tap di luar untuk tutup.
+══════════════════════════════════════════════ */
+.info-tip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(212,175,55,0.15);
+    border: 1px solid #d4af37;
+    color: #b8962e;
+    font-size: 0.62em;
+    font-weight: bold;
+    font-style: normal;
+    cursor: pointer;
+    flex-shrink: 0;
+    vertical-align: middle;
+    transition: all 0.2s;
+}
+body.dark-mode .info-tip-icon { color: #d4af37; }
+.info-tip-icon:active {
+    transform: scale(0.85);
+    box-shadow: 0 0 8px rgba(222,203,180,0.4);
+}
+
+.info-tip-popup {
+    position: fixed;
+    max-width: 260px;
+    background: var(--bg-white);
+    border: 1.5px solid #DECBB4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.78em;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    font-family: Georgia, serif;
+    font-style: normal;
+    box-shadow: 0 0 0 3px rgba(222,203,180,0.15), 0 0 16px rgba(222,203,180,0.3), 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 9500;
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.info-tip-popup.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        box-shadow: 0 3px 10px rgba(232, 217, 192, 0.5);
+    }
+    50% {
+        box-shadow: 0 5px 20px rgba(232, 217, 192, 0.8), 0 0 30px rgba(232, 217, 192, 0.6);
+    }
+}
+
+/* Floating Animation for Moon Icons */
+@keyframes moonFloat {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    25% {
+        transform: translateY(-6px) translateX(2px);
+    }
+    50% {
+        transform: translateY(-10px) translateX(0px);
+    }
+    75% {
+        transform: translateY(-6px) translateX(-2px);
+    }
+}
+
+.table {
+    width: 100%;
+    margin: 15px 0;
+}
+
+/* Scrollable table container */
+.table-scroll-container {
+    overflow-x: auto;
+    margin: 20px 0;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+.table-scroll-container .table {
+    min-width: 550px;
+    margin: 0;
+}
+
+/* ── River View Toggle ── */
+.cf-view-toggle {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 4px;
+    margin: 16px 0 10px;
+}
+.cf-view-toggle-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: Georgia, serif;
+    font-size: 0.82em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.cf-view-toggle-btn.active {
+    background: linear-gradient(135deg, #2A3F54 0%, #1E2A38 100%);
+    color: white;
+    box-shadow: 0 0 8px rgba(222,203,180,0.25);
+}
+.cf-view-toggle-btn:active { transform: scale(0.96); }
+
+/* ── River View Canvas ── */
+.cf-river-wrap {
+    display: none;
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px 10px;
+    margin: 10px 0 20px;
+}
+.cf-river-wrap.active { display: block; }
+.cf-river-wrap canvas {
+    width: 100%;
+    display: block;
+    touch-action: none;
+}
+.cf-river-legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 10px;
+    font-size: 0.75em;
+    color: var(--text-secondary);
+}
+.cf-river-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.cf-river-legend .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.cf-river-legend .dot.income  { background: #4db6ac; }
+.cf-river-legend .dot.expense { background: #d4756b; }
+.cf-river-empty {
+    text-align: center;
+    padding: 30px 10px;
+    color: var(--text-tertiary);
+    font-style: italic;
+    font-size: 0.85em;
+}
+
+
+.table-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 140px;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+    min-height: 48px;
+}
+
+
+
+
+.table-cell {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Day label cell - specific styling for first column */
+.table-row .table-cell:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    font-size: 0.9em;
+    font-weight: 500;
+    padding: 0 4px;
+}
+
+
+
+/* Prevent number overflow and align numbers */
+[id*="total"], [id*="balance"], [id*="Income"], [id*="Expense"], [id*="Saved"], [id*="Progress"], [id*="Summary"] {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+
+/* Year History action buttons — konsisten dengan glow #DECBB4 di seluruh app */
+.year-history-btn {
+    padding: 6px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-white);
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 0.82em;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.year-history-btn:active {
+    transform: scale(0.94);
+    border-color: #DECBB4;
+    box-shadow: 0 0 0 3px rgba(222,203,180,0.3), 0 0 10px rgba(222,203,180,0.35);
+}
+.year-history-btn.danger {
+    background: rgba(201,130,95,0.1);
+    border-color: rgba(201,130,95,0.3);
+    color: #c9825f;
+}
+.year-history-btn.danger:active {
+    border-color: #c9825f;
+    box-shadow: 0 0 0 3px rgba(201,130,95,0.2), 0 0 10px rgba(201,130,95,0.3);
+}
+
+/* Year History Cards Hover Effect */
+table td {
+    overflow: hidden;
+}
+
+table input[type="number"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Saved column styling - prevent wrapping and align numbers */
+[id$="-saved"] {
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+
+.table-header {
+    background: #1E2A38;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    box-sizing: border-box;
+}
+
+
+body.dark-mode .table-header {
+    background: #0f1419;
+}
+
+.table-cell input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    text-align: center;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-size: 0.85em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+    min-height: 42px;
+}
+
+.table-cell select {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-size: 0.8em;
+    text-align: left;
+    text-align-last: left;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    transition: all 0.3s;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px;
+    box-sizing: border-box;
+    min-height: 42px;
+}
+
+
+
+
+.total-row {
+    background: var(--bg-beige-dark);
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* Total boxes container - vertical on mobile, horizontal on tablet+ */
+.total-boxes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.total-boxes > div {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 18px 15px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.total-boxes .box-label {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}

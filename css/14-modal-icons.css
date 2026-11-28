@@ -1,0 +1,110 @@
+/* ── Moonbow Custom Modal System ── */
+.moon-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 9000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+.moon-overlay.active {
+    opacity: 1; pointer-events: all;
+}
+.moon-dialog {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    padding: 32px 28px 24px;
+    max-width: 360px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 0.25s ease;
+    text-align: center;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.moon-overlay.active .moon-dialog {
+    transform: translateY(0) scale(1);
+}
+.moon-dialog-icon {
+    font-size: 2.2em; margin-bottom: 12px; display: block;
+}
+.moon-dialog-title {
+    font-size: 1.1em; font-weight: bold;
+    color: var(--text-primary); margin-bottom: 8px;
+}
+.moon-dialog-msg {
+    font-size: 0.92em; color: var(--text-secondary);
+    line-height: 1.6; margin-bottom: 24px; font-style: italic;
+    white-space: pre-wrap;
+}
+.moon-dialog-input {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--border-color); border-radius: 10px;
+    background: var(--bg-beige); color: var(--text-primary);
+    font-family: Georgia, serif; font-size: 1em;
+    margin-bottom: 20px; box-sizing: border-box;
+}
+.moon-dialog-input:focus { outline: none; border-color: #d4af37; }
+.moon-dialog-actions {
+    display: flex; gap: 10px; justify-content: center;
+}
+.moon-btn {
+    flex: 1; padding: 12px 16px;
+    border-radius: 12px; border: 2px solid var(--border-color);
+    font-family: Georgia, serif; font-size: 0.95em; font-weight: bold;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--bg-beige); color: var(--text-primary);
+}
+.moon-btn:active { transform: scale(0.96); }
+.moon-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.moon-btn.primary {
+    background: #2A3F54; border-color: #2A3F54; color: white;
+}
+.moon-btn.danger {
+    background: #c9825f; border-color: #c9825f; color: white;
+}
+.moon-btn.gold {
+    background: linear-gradient(135deg,#d4af37,#f4d03f);
+    border-color: #d4af37; color: white;
+}
+/* Toast */
+.moon-toast-wrap {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 9999; display: flex; flex-direction: column;
+    align-items: center; gap: 10px; pointer-events: none;
+}
+.moon-toast {
+    background: var(--bg-white); border: 2px solid var(--border-color);
+    border-radius: 14px; padding: 13px 22px;
+    font-family: Georgia, serif; font-size: 0.92em;
+    color: var(--text-primary); box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    max-width: 320px; text-align: center; pointer-events: all;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+}
+.moon-toast.success { border-color: #4d8f7c; }
+.moon-toast.warning { border-color: #d4af37; }
+.moon-toast.error   { border-color: #c9825f; }
+@keyframes toastIn  { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; pointer-events:none; } }
+
+
+/* ══ Icon system (replaces native/OS emoji with a consistent SVG set) ══ */
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.icon-phase {
+    stroke: none;
+    fill: #F4C542;
+}

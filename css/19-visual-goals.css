@@ -1,0 +1,210 @@
+/* ══════════════════════════════════════════════
+   🖼️ VISUAL GOALS → SAVING TRACKER
+   Tiga bagian: (1) dialog keputusan di Moodboard,
+   (2) keterangan di tile prioritas, (3) strip gambar
+   di kartu Saving Goal. Warna mengikuti variabel tema
+   supaya dark mode ikut otomatis.
+══════════════════════════════════════════════ */
+
+/* ── (1) Dialog keputusan ── */
+.vg-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 9100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+.vg-overlay.active { opacity: 1; pointer-events: all; }
+
+.vg-dialog {
+    background: var(--bg-white);
+    border: 2px solid #DECBB4;
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    max-width: 400px; width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 0 0 3px rgba(222,203,180,0.15), 0 0 24px rgba(222,203,180,0.35), 0 20px 60px rgba(0,0,0,0.3);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 0.25s ease;
+}
+.vg-overlay.active .vg-dialog { transform: translateY(0) scale(1); }
+
+.vg-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+}
+.vg-thumb {
+    width: 64px; height: 64px; flex-shrink: 0;
+    border-radius: 12px; overflow: hidden;
+    background: var(--bg-beige-dark);
+    box-shadow: 0 0 0 2px #d4af37;
+}
+.vg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vg-head-text { min-width: 0; }
+.vg-title {
+    font-size: 1.05em; font-weight: bold;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+.vg-sub {
+    font-size: 0.78em; color: var(--text-secondary);
+    font-style: italic; line-height: 1.5; margin-top: 3px;
+}
+
+.vg-field { margin-bottom: 14px; }
+.vg-field label {
+    display: block; margin-bottom: 5px;
+    color: var(--text-secondary); font-size: 0.85em;
+}
+.vg-field input {
+    width: 100%; padding: 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-family: Georgia, serif; font-size: 1em;
+    background: var(--bg-beige); color: var(--text-primary);
+    transition: border-color 0.2s;
+}
+.vg-field input:focus { outline: none; border-color: #d4af37; }
+.vg-field input:disabled { opacity: 0.65; }
+.vg-field input.vg-shake { animation: vgShake 0.35s ease; border-color: #c9825f; }
+@keyframes vgShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.vg-price-wrap { position: relative; }
+.vg-rp {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--text-tertiary); font-size: 0.95em; pointer-events: none;
+}
+.vg-price-wrap input { padding-left: 42px; }
+
+.vg-note {
+    font-size: 0.72em; color: var(--text-tertiary);
+    line-height: 1.55; margin-top: 5px;
+}
+.vg-note:empty { display: none; }
+.vg-note b { color: var(--text-secondary); font-weight: bold; }
+
+/* Saran nama + estimasi harga (muncul saat user mengetik) */
+.vg-sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vg-sugg:empty { display: none; }
+.vg-chip {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    padding: 6px 11px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-family: Georgia, serif; font-size: 0.78em;
+    cursor: pointer; transition: all 0.2s;
+    max-width: 100%;
+}
+.vg-chip small { color: var(--text-tertiary); font-size: 0.9em; white-space: nowrap; }
+.vg-chip:active { transform: scale(0.96); border-color: #d4af37; }
+
+/* Progres (hanya saat sudah terhubung) */
+.vg-progress { margin: 2px 0 14px; }
+.vg-progress:empty { display: none; }
+.vg-bar { height: 7px; border-radius: 4px; background: var(--bg-beige-dark); overflow: hidden; }
+.vg-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4d8f7c, #d4af37); }
+.vg-progress-text { font-size: 0.74em; color: var(--text-secondary); margin-top: 6px; }
+
+.vg-actions { display: flex; gap: 10px; margin-top: 4px; }
+.vg-link-btn {
+    display: block; width: 100%;
+    margin-top: 10px; padding: 8px;
+    background: transparent; border: none;
+    color: #b8962e;
+    font-family: Georgia, serif; font-size: 0.85em; font-weight: bold;
+    cursor: pointer;
+}
+body.dark-mode .vg-link-btn { color: #d4af37; }
+.vg-link-btn:active { opacity: 0.6; }
+
+/* ── (2) Keterangan di tile Visual Goals ── */
+.vg-extras { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; pointer-events: none; }
+.vg-extras > * { pointer-events: auto; }
+.vg-extras:empty { display: none; }
+
+.vg-tile-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 26px 10px 9px;
+    background: linear-gradient(to top, rgba(20,28,40,0.9) 0%, rgba(20,28,40,0.55) 55%, rgba(20,28,40,0) 100%);
+    color: #fff;
+    cursor: pointer;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+}
+.vg-tile-text { flex: 1; min-width: 0; text-align: left; }
+.vg-tile-main {
+    font-size: 0.82em; font-weight: bold; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vg-tile-sub {
+    font-size: 0.66em; opacity: 0.88; line-height: 1.4; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vg-tile-go { flex-shrink: 0; font-size: 1em; opacity: 0.9; }
+.vg-tile-bar:active { opacity: 0.8; }
+
+.vg-linked-badge {
+    position: absolute; left: 5px; bottom: 5px;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(212,175,55,0.95); color: #fff;
+    font-size: 0.72em; pointer-events: none;
+}
+
+/* ── (3) Strip gambar di kartu Saving Goal ── */
+.vg-goal-visual {
+    padding: 10px 12px 12px;
+    margin-bottom: 18px;
+    background: var(--bg-beige);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+}
+.vg-goal-main { display: flex; align-items: center; gap: 12px; }
+.vg-goal-thumb {
+    width: 56px; height: 56px; flex-shrink: 0;
+    border-radius: 10px; object-fit: cover; display: block;
+    box-shadow: 0 0 0 2px #d4af37;
+}
+.vg-goal-info { min-width: 0; flex: 1; }
+.vg-goal-tag {
+    font-size: 0.7em; color: var(--text-tertiary);
+    letter-spacing: 0.3px; text-transform: uppercase;
+}
+.vg-goal-price {
+    font-size: 0.8em; color: var(--text-secondary);
+    margin-top: 2px; line-height: 1.45;
+}
+.vg-goal-price.stale { color: #b8962e; }
+body.dark-mode .vg-goal-price.stale { color: #d4af37; }
+.vg-goal-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.vg-pill {
+    padding: 5px 11px;
+    background: transparent;
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-family: Georgia, serif; font-size: 0.72em;
+    cursor: pointer; transition: all 0.2s;
+}
+.vg-pill:active { transform: scale(0.95); border-color: #d4af37; }
+
+/* Sorot singkat kartu goal setelah dikirim dari Visual Goals */
+.saving-goal-block.vg-goal-flash {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 4px rgba(212,175,55,0.35), 0 0 26px rgba(212,175,55,0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vg-overlay, .vg-dialog { transition: none; }
+    .vg-field input.vg-shake { animation: none; }
+}

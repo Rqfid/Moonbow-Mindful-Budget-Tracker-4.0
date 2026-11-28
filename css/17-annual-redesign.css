@@ -1,0 +1,185 @@
+/* ══════════════════════════════════════════════
+   ANNUAL OVERVIEW — kontrol atas, daftar bulan, dan ringkasan total
+   Identitas dipertahankan: palet navy/emas/teal/terakota, Georgia, input berbingkai emas (manual) atau
+   teal (auto Cash Flow), aksen kiri emas (bulan terbaik) / terakota (terendah), meter income-vs-expense,
+   dan chip saving rate.
+   Yang dirapikan: tabel yang dulu meluber (kolom Saved tersembunyi 128dp di luar layar HP) diganti
+   kartu per bulan yang muat tanpa geser; kontrol atas dikelompokkan; total tahunan jadi satu kartu.
+══════════════════════════════════════════════ */
+.annual-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 12px 12px;
+    margin-bottom: 12px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+}
+.annual-year-stepper { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.annual-year-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-white);
+    color: var(--text-primary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+.annual-year-btn:active { scale: 0.92; background: var(--bg-beige-dark); }
+.annual-year-field { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.annual-year-label { font-size: 0.62em; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); }
+.annual-year-field #yearInput {
+    width: 5.4ch;
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 2px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 1.45em;
+    font-weight: bold;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.annual-year-field #yearInput::-webkit-outer-spin-button,
+.annual-year-field #yearInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.annual-year-field #yearInput:focus { outline: none; border-bottom-color: #d4af37; }
+
+.annual-sync-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 100%;
+    padding: 10px 14px;
+    background: var(--bg-beige-dark);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 0.85em;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+.annual-sync-btn:active { scale: 0.97; }
+.annual-sync-status { flex: 1 1 100%; text-align: center; font-size: 0.76em; font-style: italic; color: var(--text-tertiary); }
+.annual-sync-status:empty { display: none; }
+
+.annual-target-card { border-radius: 16px; }
+.annual-stat-card   { border-radius: 14px; }
+
+/* ── Daftar bulan ── */
+.annual-months { margin: 14px 0 20px; }
+.annual-months .annual-source-legend { justify-content: center; margin: 0 0 12px; }
+.annual-months-head,
+.annual-month {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8px;
+}
+.annual-months-head {
+    padding: 0 12px 6px;
+    font-size: 0.68em;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--text-tertiary);
+}
+.annual-months-body { display: flex; flex-direction: column; gap: 8px; }
+
+.annual-month {
+    position: relative;
+    grid-template-areas: "label inc exp" "label sum sum";
+    row-gap: 7px;
+    align-items: center;
+    padding: 10px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.annual-month.row-best  { border-color: rgba(212, 175, 55, 0.65); background: linear-gradient(0deg, rgba(212, 175, 55, 0.07), rgba(212, 175, 55, 0.07)), var(--bg-beige); }
+.annual-month.row-worst { border-color: rgba(201, 130, 95, 0.55); background: linear-gradient(0deg, rgba(201, 130, 95, 0.06), rgba(201, 130, 95, 0.06)), var(--bg-beige); }
+.annual-month.row-best::before,
+.annual-month.row-worst::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.annual-month.row-best::before  { background: #d4af37; }
+.annual-month.row-worst::before { background: #c9825f; }
+
+.am-label { grid-area: label; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.am-month { display: inline-flex; align-items: center; gap: 3px; font-size: 0.84em; font-weight: bold; letter-spacing: 0.02em; color: var(--text-primary); }
+.am-marker { display: inline-flex; font-size: 0.78em; line-height: 1; color: var(--text-tertiary); }
+.am-marker[data-src="cf"]     { color: #4db6ac; }
+.am-marker[data-src="manual"] { color: #d4af37; }
+.am-label .note-btn { padding: 4px 6px; border-radius: 8px; }
+
+.am-field { min-width: 0; }
+.am-field--inc { grid-area: inc; }
+.am-field--exp { grid-area: exp; }
+.am-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-white);
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 0.88em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.am-field input::placeholder { color: var(--text-tertiary); }
+@media (max-width: 340px) { .am-field input { padding: 8px 6px; font-size: 0.82em; } }
+
+.am-sum { grid-area: sum; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.am-sum-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.am-sum-label { font-size: 0.62em; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
+.am-sum .mini-bar-wrap { width: 100%; margin: 0; }
+.am-saved { margin-left: auto; font-size: 0.82em; font-weight: bold; color: var(--text-primary); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.am-sum.is-pos .am-saved { color: #4d8f7c; }
+.am-sum.is-neg .am-saved { color: #c9825f; }
+body.dark-mode .am-sum.is-pos .am-saved { color: #67c1a7; }
+body.dark-mode .am-sum.is-neg .am-saved { color: #e0966f; }
+.am-sum .rate-chip { margin-top: 0; }
+.annual-month.is-empty .am-sum { opacity: 0.5; }
+
+/* ── Total tahunan: satu kartu "buku besar" ── */
+.annual-totals {
+    margin-top: 20px;
+    padding: 4px 16px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+}
+.annual-total-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.annual-total-row:last-child { border-bottom: 0; }
+.annual-total-label { font-size: 0.72em; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+.annual-total-value { margin-left: auto; font-size: 1.02em; font-weight: bold; color: var(--text-primary); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.annual-total-row--main .annual-total-value { font-size: 1.28em; color: #4d8f7c; }
+.annual-total-row--main .annual-total-value.is-neg { color: #c9825f; }
+body.dark-mode .annual-total-row--main .annual-total-value { color: #67c1a7; }
+body.dark-mode .annual-total-row--main .annual-total-value.is-neg { color: #e0966f; }

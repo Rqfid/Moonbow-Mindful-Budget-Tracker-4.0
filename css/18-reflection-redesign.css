@@ -1,0 +1,296 @@
+/* ══════════════════════════════════════════════
+   REFLECTION & CATATAN BULAN — kartu snapshot ringkas, mood, pertanyaan bernomor, jurnal, dan bottom sheet
+   Identitas dipertahankan: kartu snapshot navy dengan angka teal/terakota, aksen emas pada pertanyaan,
+   kartu form bergaris putus-putus, tombol seal navy dengan kilau emas, tipografi Georgia.
+   Yang dirapikan: angka Saved jadi sorotan (kartu tidak lagi setinggi tiga blok bertumpuk), mood jadi ubin ikon,
+   pertanyaan + kolom jawab menyatu dan bernomor, kartu jurnal dengan bilah aksi, serta dua bottom sheet
+   (detail jurnal & catatan bulan) dengan handle, animasi slide, dan tutup dengan geser ke bawah.
+══════════════════════════════════════════════ */
+
+/* ── Kartu snapshot ── */
+.snapshot-card { padding: 16px 16px 14px; border-radius: 18px; }
+.snapshot-card-header { margin-bottom: 12px; }
+.snapshot-hero { padding: 2px 2px 6px; }
+.snapshot-hero .snapshot-cell-label { margin-bottom: 4px; }
+.snapshot-hero-value { font-size: 1.7em; font-weight: bold; line-height: 1.12; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.snapshot-hero-value.positive { color: #67c1a7; }
+.snapshot-hero-value.negative { color: #e7956d; }
+.snapshot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.snapshot-pair .snapshot-cell { padding: 10px 12px; text-align: left; border-radius: 12px; }
+.snapshot-pair .snapshot-cell-value {
+    font-size: 0.98em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.snapshot-meta { margin-top: 10px; }
+.carry-forward-card, .achievement-pull-card, .goal-progress-card { border-radius: 16px; }
+
+/* ── Mood: ubin ikon, 3 + 2 ── */
+#reflectionMoodSelector { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+#reflectionMoodSelector .mood-btn {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 11px 4px;
+    border-radius: 14px;
+    font-size: 0.78em;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+#reflectionMoodSelector .mood-btn:nth-child(n+4) { grid-column: span 3; }
+#reflectionMoodSelector .mood-btn .icon { font-size: 1.45em; }
+#reflectionMoodSelector .mood-btn.selected { transform: none; box-shadow: 0 4px 12px rgba(42, 63, 84, 0.3); }
+body.dark-mode #reflectionMoodSelector .mood-btn.selected { border-color: #6f8aa6; box-shadow: 0 0 0 3px rgba(111, 138, 166, 0.28); }
+
+/* ── Form sesi baru: pertanyaan + jawaban menyatu, bernomor ── */
+.reflection-session-card {
+    counter-reset: rq;
+    margin-bottom: 24px;
+    padding: 18px 16px 16px;
+    background: var(--bg-beige);
+    border: 2px dashed var(--border-color);
+    border-radius: 16px;
+}
+.reflection-session-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-weight: bold; font-size: 0.95em; color: var(--text-primary); }
+.reflection-session-card .input-group { margin-bottom: 14px; }
+.reflection-session-card .prompt-box {
+    margin-bottom: 0;
+    padding: 14px 44px 12px 46px;
+    border-radius: 14px 14px 0 0;
+    border-bottom: 0;
+}
+.reflection-session-card .prompt-question { padding-right: 0; }
+.reflection-session-card .prompt-box::before {
+    counter-increment: rq;
+    content: counter(rq);
+    position: absolute;
+    left: 12px;
+    top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.78em;
+    font-weight: bold;
+    font-style: normal;
+    color: #8a6d0f;
+    background: rgba(212, 175, 55, 0.18);
+}
+.reflection-session-card .prompt-box.adaptive-prompt::before { color: #2f8a82; background: rgba(77, 182, 172, 0.2); }
+body.dark-mode .reflection-session-card .prompt-box::before { color: #e3c25a; }
+body.dark-mode .reflection-session-card .prompt-box.adaptive-prompt::before { color: #7fd6cd; }
+.reflection-session-card .reflection-answer { display: block; width: 100%; margin-top: 0; border-radius: 0 0 14px 14px; }
+
+.intention-setting-box { margin-top: 18px; padding: 14px 14px 12px; border-radius: 16px; }
+.intention-setting-box textarea { border-radius: 12px; }
+
+/* Tombol seal: kilau memakai transform (jalur GPU), bukan left */
+.seal-btn { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; transition: scale 0.12s ease-out, box-shadow 0.25s ease; }
+.seal-btn:active { transform: none; scale: 0.98; }
+.seal-btn::after { left: 0; transform: translateX(-100%); animation: sealShimmerT 2.8s ease-in-out infinite; }
+@keyframes sealShimmerT { 60%, 100% { transform: translateX(100%); } }
+
+/* ── Kartu jurnal ── */
+.journal-session {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 14px 0;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+}
+.journal-session-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }
+.journal-session .journal-session-date { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82em; font-weight: bold; color: var(--text-primary); }
+.journal-session-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.journal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74em;
+    color: var(--text-secondary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+}
+.journal-session-intention {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid rgba(42, 63, 84, 0.3);
+    border-radius: 8px;
+    background: rgba(42, 63, 84, 0.06);
+    font-size: 0.76em;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+body.dark-mode .journal-session-intention { border-left-color: rgba(143, 163, 184, 0.5); background: rgba(143, 163, 184, 0.1); }
+.journal-session .journal-session-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 2px -14px 0; border-top: 1px solid var(--border-color); }
+.journal-session .journal-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.84em;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease;
+}
+.journal-session .journal-action-btn.primary { color: #8a6d0f; border-right: 1px solid var(--border-color); }
+.journal-session .journal-action-btn.danger  { color: #c9825f; }
+body.dark-mode .journal-session .journal-action-btn.primary { color: #e3c25a; }
+body.dark-mode .journal-session .journal-action-btn.danger  { color: #e0966f; }
+.journal-session .journal-action-btn:active { transform: none; background: rgba(127, 127, 127, 0.14); }
+
+/* ── Bottom sheet: detail jurnal & catatan bulan ── */
+.reflection-detail-modal,
+.month-note-modal {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+.reflection-detail-modal.active,
+.month-note-modal.active { visibility: visible; opacity: 1; transition: opacity 0.25s ease, visibility 0s; }
+
+.reflection-detail-content,
+.month-note-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    max-height: calc(100dvh - 24px);
+    border-radius: 24px 24px 0 0;
+    transform: translate3d(0, 100%, 0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.reflection-detail-modal.active .reflection-detail-content,
+.month-note-modal.active .month-note-sheet { transform: translate3d(0, 0, 0); transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
+
+.sheet-grabber { display: flex; justify-content: center; padding: 10px 0 6px; flex-shrink: 0; touch-action: none; cursor: grab; }
+.sheet-grabber span { width: 40px; height: 4px; border-radius: 3px; background: var(--border-color); }
+
+.sheet-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.95em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease;
+}
+.sheet-close:active { background: var(--bg-beige-dark); }
+
+/* detail jurnal */
+.reflection-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 18px 14px; border-bottom: 1px solid var(--border-color); }
+.reflection-detail-headings { min-width: 0; }
+.reflection-detail-header #detailModalDate { font-weight: bold; line-height: 1.35; color: var(--text-primary); }
+.reflection-detail-header #detailModalMood {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    color: var(--text-secondary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+}
+.reflection-detail-header #detailModalMood:empty { display: none; }
+.reflection-detail-body { padding: 16px 18px 22px; }
+.reflection-detail-section { margin-bottom: 18px; }
+.reflection-detail-text { padding-left: 12px; border-left: 3px solid rgba(212, 175, 55, 0.5); }
+
+/* catatan bulan */
+.month-note-sheet { display: flex; flex-direction: column; gap: 12px; padding: 0 18px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.month-note-header { display: flex; align-items: center; gap: 12px; }
+.month-note-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 1.05em;
+    color: #8a6d0f;
+    background: rgba(212, 175, 55, 0.16);
+}
+body.dark-mode .month-note-badge { color: #e3c25a; }
+.month-note-header #monthNoteTitle { flex: 1; min-width: 0; font-weight: bold; font-size: 1.02em; color: var(--text-primary); }
+.month-note-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.mn-stat { padding: 4px 10px; border-radius: 999px; font-size: 0.72em; color: var(--text-secondary); background: var(--bg-beige); border: 1px solid var(--border-color); }
+.mn-stat b { font-weight: bold; color: var(--text-primary); }
+.mn-stat b.pos { color: #4d8f7c; }
+.mn-stat b.neg { color: #c9825f; }
+body.dark-mode .mn-stat b.pos { color: #67c1a7; }
+body.dark-mode .mn-stat b.neg { color: #e0966f; }
+.month-note-sheet #monthNoteText {
+    width: 100%;
+    min-height: 120px;
+    max-height: 38vh;
+    padding: 12px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-family: Georgia, serif;
+    font-size: 0.95em;
+    line-height: 1.6;
+    resize: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.month-note-sheet #monthNoteText:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2); }
+.month-note-sheet #monthNoteText::placeholder { color: var(--text-tertiary); }
+.month-note-counter { margin-top: -6px; text-align: right; font-size: 0.7em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.month-note-counter.is-near { color: #c9825f; }
+.month-note-actions { display: flex; gap: 10px; }
+.mn-btn {
+    flex: 1;
+    padding: 13px 12px;
+    border-radius: 14px;
+    font-family: Georgia, serif;
+    font-size: 0.95em;
+    font-weight: bold;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+.mn-btn:active { scale: 0.97; }
+.mn-btn--ghost { background: transparent; border: 2px solid var(--border-color); color: var(--text-secondary); }
+.mn-btn--primary { border: 0; color: #fff; background: linear-gradient(135deg, #1E2A38, #2A3F54); box-shadow: 0 4px 14px rgba(42, 63, 84, 0.3); }
+body.dark-mode .mn-btn--primary { color: #1E2A38; background: linear-gradient(135deg, #e3c25a, #c9a227); box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+    .reflection-detail-content, .month-note-sheet,
+    .reflection-detail-modal.active .reflection-detail-content, .month-note-modal.active .month-note-sheet { transition-duration: 1ms; }
+    .seal-btn::after { animation: none; }
+}

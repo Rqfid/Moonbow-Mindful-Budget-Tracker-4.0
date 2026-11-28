@@ -1,0 +1,267 @@
+/* ══════════════════════════════════════════════
+   REWARD PAGE — kartu hadiah, ringkasan budget, filter, dan form (tab Challenge + Personal)
+   Identitas dipertahankan: palet navy/emas/teal/terakota, Georgia, kartu bergaris 2px,
+   kartu "tambah" bergaris putus-putus, chip terpilih emas, Done teal & Delete terakota.
+   Yang dirapikan: hierarki isi kartu, bilah aksi di dasar kartu, ringkasan budget dengan meter,
+   filter satu baris yang bisa digeser, dan grid pilihan di form.
+══════════════════════════════════════════════ */
+
+/* ── Kartu hadiah ── */
+.reward-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 14px 0;
+    margin-bottom: 14px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;                     /* bilah aksi di dasar kartu ikut membulat */
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.reward-item.claimed-item {
+    border-color: #4d8f7c;
+    border-left-width: 4px;
+    background: linear-gradient(0deg, rgba(77, 143, 124, 0.07), rgba(77, 143, 124, 0.07)), var(--bg-beige);
+}
+.reward-item.claimed-item .reward-field { opacity: 0.78; }
+
+.reward-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+}
+.reward-item-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.reward-type-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76em;
+    font-weight: bold;
+    color: var(--text-primary);
+    background: var(--bg-beige-dark);
+}
+.reward-item-chips .tier-badge { margin-right: 0; }
+.reward-item-no {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78em;
+    font-weight: bold;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+.reward-milestone {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f4d03f;
+    color: #1E2A38;
+}
+
+.reward-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.reward-field-label {
+    font-size: 0.66em;
+    font-weight: bold;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+.reward-field-text { font-size: 0.98em; line-height: 1.4; color: var(--text-primary); overflow-wrap: anywhere; }
+.reward-field-text--strong { font-weight: bold; }
+.reward-field-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 10px; }
+.reward-field-row .reward-field-text { flex: 1 1 120px; min-width: 0; }
+
+.reward-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #8a6d0f;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+}
+body.dark-mode .reward-cost { color: #e3c25a; }
+
+.reward-item-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reward-item-tags .link-badge,
+.reward-item-tags .emotion-display { margin-top: 0; }
+
+.reward-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 0.74em;
+    color: var(--text-secondary);
+}
+.reward-meta-status { display: inline-flex; align-items: center; gap: 5px; font-weight: bold; }
+.reward-meta-dot { opacity: 0.5; }
+.reward-date { color: var(--text-secondary); font-size: inherit; }
+.reward-item-meta .claimed-stamp { margin: 0 0 0 auto; }
+
+/* Bilah aksi dua kolom, rata di dasar kartu */
+.reward-item-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 2px -14px 0;
+    border-top: 1px solid var(--border-color);
+}
+.reward-item .reward-item-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-family: Georgia, serif;
+    font-size: 0.86em;
+    font-weight: bold;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.reward-item .reward-item-actions .done-btn { color: #4d8f7c; border-right: 1px solid var(--border-color); }
+.reward-item .reward-item-actions .done-btn.claimed { color: #fff; background: #4d8f7c; }
+.reward-item .reward-item-actions .delete-btn { color: #c9825f; }
+.reward-item .reward-item-actions button:active { transform: none; background: rgba(127, 127, 127, 0.14); }
+.reward-item .reward-item-actions .done-btn.claimed:active { background: #3f7a69; }
+body.dark-mode .reward-item .reward-item-actions .done-btn { color: #67c1a7; }
+body.dark-mode .reward-item .reward-item-actions .done-btn.claimed { color: #fff; background: #4d8f7c; }
+body.dark-mode .reward-item .reward-item-actions .delete-btn { color: #e0966f; }
+
+/* ── Ringkasan budget ── */
+.reward-budget-card {
+    --rb-accent: #4d8f7c;
+    padding: 16px;
+    margin-bottom: 20px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+}
+.reward-budget-card[data-state="warn"]  { --rb-accent: #b8941f; }
+.reward-budget-card[data-state="over"]  { --rb-accent: #c9825f; }
+.reward-budget-card[data-state="empty"] { --rb-accent: var(--text-tertiary); }
+body.dark-mode .reward-budget-card { --rb-accent: #67c1a7; }
+body.dark-mode .reward-budget-card[data-state="warn"]  { --rb-accent: #e3c25a; }
+body.dark-mode .reward-budget-card[data-state="over"]  { --rb-accent: #e0966f; }
+body.dark-mode .reward-budget-card[data-state="empty"] { --rb-accent: var(--text-tertiary); }
+
+.rb-title { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: bold; font-size: 0.95em; color: var(--text-primary); }
+.rb-sub { margin-bottom: 12px; font-size: 0.78em; font-style: italic; color: var(--text-secondary); }
+
+.rb-hero {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+}
+.rb-hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.rb-label { font-size: 0.7em; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.rb-status { font-size: 0.74em; font-weight: bold; color: var(--rb-accent); }
+.rb-hero-value {
+    margin: 4px 0 10px;
+    font-size: 1.6em;
+    font-weight: bold;
+    line-height: 1.15;
+    color: var(--rb-accent);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.rb-meter { height: 8px; border-radius: 999px; background: var(--bg-beige-dark); overflow: hidden; }
+.rb-meter-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--rb-accent);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+
+.rb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.rb-stat { min-width: 0; padding: 10px 12px; background: var(--bg-white); border: 2px solid var(--border-color); border-radius: 12px; }
+.rb-value { margin-top: 3px; font-size: 0.98em; font-weight: bold; color: var(--text-primary); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.rb-value--used { color: #c9825f; }
+body.dark-mode .rb-value--used { color: #e0966f; }
+
+/* ── Filter: satu baris yang bisa digeser ── */
+#challengeTypeFilter,
+#personalCategoryFilter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin: 0 -4px;
+    padding: 2px 4px 6px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+#challengeTypeFilter::-webkit-scrollbar,
+#personalCategoryFilter::-webkit-scrollbar { display: none; }
+#challengeTypeFilter::after,
+#personalCategoryFilter::after { content: ''; flex: 0 0 24px; }
+#challengeTypeFilter .challenge-type-chip,
+#personalCategoryFilter .achievement-chip { flex-shrink: 0; }
+
+/* ── Kartu "tambah" (garis putus-putus tetap jadi ciri khas) ── */
+.reward-add-card {
+    margin-top: 26px;
+    padding: 18px 16px 16px;
+    background: var(--bg-beige);
+    border: 2px dashed var(--border-color);
+    border-radius: 16px;
+}
+.reward-add-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-weight: bold; color: var(--text-primary); }
+.reward-add-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 0.95em;
+    color: #b8941f;
+    background: rgba(212, 175, 55, 0.16);
+}
+body.dark-mode .reward-add-icon { color: #e3c25a; }
+.reward-add-card .input-group { margin-bottom: 14px; }
+.reward-add-card .input-group > label { margin-bottom: 6px; font-size: 0.78em; font-weight: bold; letter-spacing: 0.02em; }
+.reward-add-card .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+
+/* Pilihan tipe/kategori/perasaan di form: grid 2 kolom berukuran sama */
+#newChallengeTypeSelector,
+#newPersonalCategorySelector,
+#emotionTagSelector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+#newChallengeTypeSelector .challenge-type-chip,
+#newPersonalCategorySelector .achievement-chip,
+#emotionTagSelector .emotion-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease-out;
+}
+#newPersonalCategorySelector .achievement-chip:last-child:nth-child(odd),
+#emotionTagSelector .emotion-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#emotionTagSelector .emotion-chip.selected { transform: none; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22); }

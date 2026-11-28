@@ -1,0 +1,228 @@
+/* ══ Responsive shell: tablet / laptop / desktop ══
+   Placed last on purpose — .burger-menu / .dark-mode-toggle / .faq-button
+   each already have an unconditional left/right rule earlier in this
+   sheet, and same-specificity CSS rules resolve by source order, not
+   by whether one sits in a @media block. Below 561px this block does
+   nothing (.container was already 100% width there); above it, the
+   three fixed buttons slide in from the viewport edge to hug the
+   now-centered .container's edge instead of staying pinned to the
+   browser window corners. */
+@media (min-width: 561px) {
+    .burger-menu { left: max(20px, calc(50vw - 360px)); }
+    .dark-mode-toggle,
+    .faq-button { right: max(20px, calc(50vw - 360px)); }
+}
+
+/* ══════════════════════════════════════════════
+   THEME SWITCH — animasi + perubahan warna serentak
+   Dulu tiap elemen punya transisi sendiri-sendiri (0.15s–0.5s),
+   sebagian hanya transisi opacity/transform (warnanya langsung
+   loncat), dan background gradient memang tidak bisa
+   di-transisikan CSS — makanya ada yang terlihat "telat".
+   Sekarang: selama pergantian tema, transisi per-elemen dimatikan
+   supaya SEMUA warna berganti dalam satu langkah, lalu hasilnya
+   ditampilkan sebagai satu lapisan utuh yang melebar dari tombol
+   (View Transitions API). Di browser yang belum mendukung, tema
+   tetap berganti serempak, hanya tanpa efek gelombang.
+   Ubah durasi gelombang lewat --theme-reveal-dur.
+══════════════════════════════════════════════ */
+:root { --theme-reveal-dur: 600ms; }
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+}
+
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.theme-reveal::view-transition-old(root) { z-index: 1; }
+html.theme-reveal::view-transition-new(root) {
+    z-index: 2;
+    animation: moonbow-theme-reveal var(--theme-reveal-dur) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes moonbow-theme-reveal {
+    from { clip-path: circle(0px at var(--theme-x, 100%) var(--theme-y, 0px)); }
+    to   { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 100%) var(--theme-y, 0px)); }
+}
+
+/* Tombol toggle diangkat jadi lapisannya sendiri selama animasi,
+   supaya ikonnya tetap "hidup" (berputar) di atas gelombang. */
+html.theme-reveal .dark-mode-toggle { view-transition-name: moonbow-theme-toggle; }
+html.theme-reveal::view-transition-old(moonbow-theme-toggle) { display: none; }
+html.theme-reveal::view-transition-new(moonbow-theme-toggle) { animation: none; }
+
+@keyframes moonbow-icon-swap {
+    0%   { transform: rotate(-140deg) scale(0.3); opacity: 0; }
+    55%  { opacity: 1; }
+    100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+.dark-mode-toggle.theme-icon-pop .icon {
+    animation: moonbow-icon-swap 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .dark-mode-toggle.theme-icon-pop .icon { animation: none; }
+}
+
+/* ══════════════════════════════════════════════
+   RECURRING DIAL — pilihan hari berformasi lingkaran (8 fase bulan)
+   Tap = pilih hari · Tahan = lihat nama hari (konsep sama dengan grid Saving Tracker).
+   Animasi ala "loading": cincin tergambar, bulan muncul berurutan searah jarum jam,
+   lalu cahaya berputar mengitari cincin dan tiap bulan berdenyut saat dilewati.
+   Yang dianimasikan terus-menerus hanya transform + opacity (jalur GPU);
+   semuanya dimatikan bila prefers-reduced-motion.
+══════════════════════════════════════════════ */
+.rt-dial {
+    position: relative;
+    width: min(100%, 252px);
+    aspect-ratio: 1;
+    margin: 4px auto 2px;
+    container-type: inline-size;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.rt-dial-track,
+.rt-dial-spinner {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.rt-dial-track circle {
+    fill: none;
+    stroke: var(--bg-beige-darker);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: rtTrackDraw 900ms cubic-bezier(0.4, 0, 0.2, 1) 60ms forwards;
+}
+
+/* Cahaya "loading" yang mengitari cincin — periode 3200ms; denyut tiap bulan disinkronkan dengannya */
+.rt-dial-spinner {
+    animation: rtSpinFade 500ms ease-out 600ms both, rtSpin 3200ms linear 600ms infinite;
+}
+.rt-dial-spinner circle { fill: none; stroke: #d4af37; stroke-linecap: round; }
+.rt-dial-spinner .glow  { stroke-width: 4.4; opacity: 0.2; stroke-dasharray: 16 84; stroke-dashoffset: 2.5; }
+.rt-dial-spinner .arc   { stroke-width: 1.6; opacity: 0.9; stroke-dasharray: 11 89; }
+
+.rt-dial-center {
+    position: absolute;
+    inset: 27%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+.rt-dial-title { font-size: 1.02em; font-weight: bold; color: var(--text-primary); line-height: 1.2; }
+.rt-dial-note  { font-size: 0.66em; font-style: italic; color: var(--text-tertiary); margin-top: 3px; }
+.rt-dial-title.swap, .rt-dial-note.swap { animation: rtTitleIn 260ms ease-out; }
+
+.rt-slot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 19%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+}
+
+.rt-moon-wrap {
+    width: 100%;
+    height: 100%;
+    animation: rtMoonIn 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 110ms + 100ms) both;
+}
+
+.rt-moon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-beige-darker);
+    border-radius: 50%;
+    background: var(--bg-beige);
+    color: var(--text-primary);
+    font-size: 1.5em;
+    font-size: 9.6cqw;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: scale 0.15s ease-out, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    animation: rtMoonPulse 3200ms ease-in-out calc(var(--i) * 400ms - 168ms) infinite;
+}
+
+/* Cahaya emas di belakang ikon — hanya opacity yang dianimasikan */
+.rt-moon::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.5) 0%, rgba(212, 175, 55, 0) 68%);
+    opacity: 0;
+    pointer-events: none;
+    animation: rtMoonGlow 3200ms ease-in-out calc(var(--i) * 400ms - 168ms) infinite;
+}
+
+.rt-moon.is-selected {
+    background: linear-gradient(135deg, var(--bg-beige-dark) 0%, var(--bg-beige-darker) 100%);
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16), 0 3px 10px rgba(212, 175, 55, 0.35);
+}
+.rt-moon:active  { scale: 0.92; }
+.rt-moon.is-peek {
+    scale: 1.14;
+    border-color: #d4af37;
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.22), 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.rt-moon:focus-visible { outline: 2px solid #d4af37; outline-offset: 3px; }
+
+.rt-moon.is-burst::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid #d4af37;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: rtBurst 520ms ease-out forwards;
+}
+
+.rt-dial-hint {
+    text-align: center;
+    font-size: 0.74em;
+    font-style: italic;
+    color: var(--text-tertiary);
+    margin: 4px 0 14px;
+}
+
+.moon-tooltip.rt-day-tip { z-index: 2100; }   /* di atas modal Recurring (z-index 2000) */
+
+@keyframes rtTrackDraw { to { stroke-dashoffset: 0; } }
+@keyframes rtSpinFade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rtSpin      { to { transform: rotate(360deg); } }
+@keyframes rtMoonIn    { from { opacity: 0; transform: scale(0.35); } to { opacity: 1; transform: scale(1); } }
+@keyframes rtMoonPulse { 0%, 36%, 100% { transform: scale(1); } 18% { transform: scale(1.13); } }
+@keyframes rtMoonGlow  { 0%, 36%, 100% { opacity: 0; } 18% { opacity: 1; } }
+@keyframes rtBurst     { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.75); opacity: 0; } }
+@keyframes rtTitleIn   { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .rt-dial-track circle { animation: none; stroke-dashoffset: 0; }
+    .rt-dial-spinner { display: none; }
+    .rt-moon-wrap, .rt-moon, .rt-moon::before { animation: none; }
+    .rt-moon.is-burst::after { animation: none; opacity: 0; }
+    .rt-dial-title.swap, .rt-dial-note.swap { animation: none; }
+}
