@@ -186,9 +186,11 @@ function updateWeekRange() {
     const saturday = new Date(sunday);
     saturday.setDate(sunday.getDate() + 6);
     const options = { day: 'numeric', month: 'short', year: 'numeric' };
-    const sundayStr = sunday.toLocaleDateString('en-US', options);
-    const saturdayStr = saturday.toLocaleDateString('en-US', options);
-    document.getElementById('weekRange').textContent = `${sundayStr} - ${saturdayStr}`;
+    // Satu tahun → tahun cukup ditulis sekali di ujung ("29 Nov – 5 Des 2026"); lintas tahun → lengkap
+    const sameYear = sunday.getFullYear() === saturday.getFullYear();
+    const sundayStr = sunday.toLocaleDateString('id-ID', sameYear ? { month: 'short', day: 'numeric' } : options);
+    const saturdayStr = saturday.toLocaleDateString('id-ID', options);
+    document.getElementById('weekRange').textContent = `${sundayStr} – ${saturdayStr}`;
 
     // Get new week key
     const newWeekKey = getWeekKey(dateInput.value);
@@ -203,6 +205,9 @@ function updateWeekRange() {
 
     // Load data for this week
     loadWeekData(currentWeekKey);
+
+    // Tandai kartu hari ini / tampilkan tombol "kembali ke minggu ini"
+    if (typeof cfMarkToday === 'function') cfMarkToday();
 
     // Sync annual year to match cash flow date
     const yearFromDate = selectedDate.getFullYear();
@@ -453,7 +458,7 @@ function updateDayDisplay(day) {
     
     // Update display - show total only
     if (incomeTotal > 0) {
-        incomeInput.value = `Rp ${incomeTotal.toLocaleString('en-US')}`;
+        incomeInput.value = `Rp ${incomeTotal.toLocaleString('id-ID')}`;
         incomeInput.dataset.numericValue = incomeTotal;
     } else {
         incomeInput.value = '';
@@ -461,7 +466,7 @@ function updateDayDisplay(day) {
     }
     
     if (expenseTotal > 0) {
-        expenseInput.value = `Rp ${expenseTotal.toLocaleString('en-US')}`;
+        expenseInput.value = `Rp ${expenseTotal.toLocaleString('id-ID')}`;
         expenseInput.dataset.numericValue = expenseTotal;
     } else {
         expenseInput.value = '';

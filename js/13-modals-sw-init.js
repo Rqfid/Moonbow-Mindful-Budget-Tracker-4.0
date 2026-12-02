@@ -88,41 +88,22 @@ document.getElementById('moonOverlay').addEventListener('click', function(e) {
 });
 
 /* ══════════════════════════════════════════════
-   📦 SERVICE WORKER — Offline caching untuk PWA
-   Karena app ini single-file HTML tanpa file .js
-   terpisah, service worker di-generate sebagai Blob
-   lalu didaftarkan dari situ. Ini HANYA aktif kalau
-   file di-host lewat HTTPS atau localhost (browser
-   menolak Service Worker di context file://) — jadi
-   kalau dibuka langsung dari penyimpanan HP, baris
-   ini diam-diam gagal tanpa mengganggu apapun, dan
-   app tetap berjalan normal seperti biasa karena
-   semua fitur inti sudah offline-first lewat
-   localStorage, bukan bergantung pada network.
+   📦 SERVICE WORKER — app tetap terbuka saat offline
+   Didaftarkan dari berkas sungguhan (sw.js di folder yang sama dengan index.html).
+   Sebelumnya service worker dibuat sebagai Blob — itu ditolak semua browser (script
+   service worker wajib berupa alamat http/https), jadi sebenarnya tidak pernah aktif.
+
+   Hanya jalan lewat HTTPS atau localhost; di file:// browser menolaknya, dan itu tidak
+   apa-apa: semua fitur inti tetap offline-first lewat localStorage.
+   Strategi cache dan alasannya ada di sw.js.
 ══════════════════════════════════════════════ */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    const swCode = `
-                const CACHE_NAME = 'moonbow-v1';
-                self.addEventListener('install', e => {
-                    self.skipWaiting();
-                    e.waitUntil(
-                        caches.open(CACHE_NAME).then(cache => cache.add(self.registration.scope))
-                    );
-                });
-                self.addEventListener('activate', e => {
-                    e.waitUntil(self.clients.claim());
-                });
-                self.addEventListener('fetch', e => {
-                    // Cache-first: kalau offline, tetap suguhkan halaman yang sudah tersimpan
-                    e.respondWith(
-                        caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => cached))
-                    );
-                });
-            `;
-    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl  = URL.createObjectURL(swBlob);
-    navigator.serviceWorker.register(swUrl).catch(() => {
-        // Diam-diam gagal (misal browser lama atau kebijakan keamanan) — tidak memengaruhi app
+if ('serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').catch(function(err) {
+            // Tidak mengganggu app; hanya mode offline-nya yang tidak aktif
+            console.warn('Moonbow: service worker tidak terdaftar —', err && err.message);
+        });
     });
 }
 

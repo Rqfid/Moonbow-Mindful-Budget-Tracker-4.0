@@ -44,7 +44,7 @@ function updateMoodButtonLabel(day) {
     const labelEl = document.getElementById(day + '-mood-label');
     if (!labelEl) return;
     const val = _moodSelections[day] || '';
-    if (!val) { labelEl.textContent = '-'; return; }
+    if (!val) { labelEl.textContent = ''; return; }   // kosong → CSS menampilkan teks "Mood" redup
     const known = MOOD_OPTIONS.find(m => m.value === val);
     labelEl.innerHTML = known ? val + ' ' + known.label : val;
 }

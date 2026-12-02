@@ -230,11 +230,11 @@ function calculateTotal() {
     const bannerRt = document.getElementById('cfBannerRate');
     if (totalIn > 0 || totalOut > 0) {
         const rate = totalIn > 0 ? Math.round((balance / totalIn) * 100) : 0;
-        bannerTx.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> This week: ${balance >= 0 ? '+' : ''}Rp ${formatRupiah(balance)}`;
+        bannerTx.innerHTML = `<span class="cf-banner-label"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> This week</span><span class="cf-banner-amt">${balance >= 0 ? '+' : ''}Rp ${formatRupiah(balance)}</span>`;
         bannerRt.textContent = `${rate}% savings rate`;
         banner.className = 'cf-balance-banner ' + (balance >= 0 ? 'positive' : 'negative');
     } else {
-        bannerTx.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> This week: no data yet';
+        bannerTx.innerHTML = '<span class="cf-banner-label"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> This week</span><span class="cf-banner-amt muted">no data yet</span>';
         bannerRt.textContent = '';
         banner.className = 'cf-balance-banner neutral';
     }
