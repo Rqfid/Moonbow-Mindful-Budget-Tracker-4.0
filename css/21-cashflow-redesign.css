@@ -1,0 +1,307 @@
+/* ══════════════════════════════════════════════
+   MINDFUL CASH FLOW — tata letak & UI yang lebih modern
+   Identitas dipertahankan: palet navy / emas / teal (income) / terakota (expense), Georgia,
+   ikon fase bulan per hari, dan nada lembut ("Ketuk untuk tambah").
+   Yang dirapikan:
+   • Tabel 4 kolom yang meluber (kolom Expense & Mood terpotong di HP, harus digeser) → satu
+     kartu per hari yang muat tanpa geser. Label kolom pindah ke dalam kartu.
+   • Header tabel hitam pekat → dihapus (labelnya kini kecil di dalam tiap kolom isian).
+   • Banner saldo jadi angka besar yang tidak terpotong; kontrol pekan dikelompokkan dengan
+     tombol ‹ › (loncat antar pekan) — kontrol tanggal asli tetap ada.
+   • Hari ini ditandai emas; kolom kosong berupa area "tambah" bergaris putus-putus.
+   • Ruang lebar konten naik dari 277px → ±302px di HP 360px.
+   Semua aturan dibatasi di #cashflow / #cfTableWrap supaya halaman lain tidak terpengaruh.
+══════════════════════════════════════════════ */
+#cashflow {
+    --cf-income:  #4d8f7c;
+    --cf-expense: #c9825f;
+    --cf-gold:    #d4af37;
+}
+body.dark-mode #cashflow {
+    --cf-income:  #67c1a7;
+    --cf-expense: #e7956d;
+}
+
+/* ── Kontainer: lebih lega untuk isi ── */
+#cashflow .section { padding: 20px 14px 18px; border-radius: 22px; }
+#cashflow .section-title { font-size: 1.4em; margin: 2px 0 14px 2px; }
+@media (min-width: 561px) {
+    #cashflow .section { padding: 26px 24px 22px; }
+}
+
+/* ── Banner saldo minggu ini ── */
+#cashflow .cf-balance-banner {
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+    gap: 12px;
+    align-items: center;
+}
+#cfBannerText { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cf-banner-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.7em; font-weight: normal;
+    letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85;
+}
+.cf-banner-amt {
+    font-size: 1.5em; font-weight: bold; line-height: 1.15;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.cf-banner-amt.muted { font-size: 1em; font-weight: normal; font-style: italic; opacity: 0.85; }
+#cfBannerRate {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 0.72em; font-weight: bold; white-space: nowrap;
+    opacity: 1;
+}
+#cfBannerRate:empty { display: none; }
+
+/* ── Niat minggu ini ── */
+#cashflow .week-goal-box { border-radius: 16px; padding: 4px 14px; margin-bottom: 14px; }
+#cashflow .week-goal-input { min-height: 40px; text-overflow: ellipsis; }
+
+/* ── Navigator pekan ── */
+.cf-week-nav {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 6px;
+    padding: 10px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+}
+.cf-week-step {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 42px; height: 42px; padding: 0;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-white);
+    color: var(--text-primary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+.cf-week-step:active { scale: 0.92; background: var(--bg-beige-dark); }
+.cf-week-center { flex: 1; min-width: 0; text-align: center; }
+.cf-week-label {
+    font-size: 0.62em; font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+.cf-week-range {
+    margin: 2px 0 8px; text-wrap: balance;
+    font-size: 1.02em; font-weight: bold; color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+#cashflow #weekDate {
+    width: auto; max-width: 100%;
+    padding: 7px 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-white);
+    color: var(--text-secondary);
+    font-family: Georgia, serif; font-size: 0.82em; text-align: center;
+}
+#cashflow #weekDate:focus { outline: none; border-color: var(--cf-gold); }
+body.dark-mode #cashflow #weekDate { color-scheme: dark; }
+
+.cf-week-today {
+    display: block; margin: 8px auto 0; padding: 6px 14px;
+    border: 1.5px solid var(--cf-gold); border-radius: 999px;
+    background: transparent; color: var(--text-primary);
+    font-family: Georgia, serif; font-size: 0.74em; font-weight: bold;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+.cf-week-today:active { scale: 0.96; background: rgba(212, 175, 55, 0.15); }
+.cf-week-today[hidden] { display: none; }
+
+/* ── Toggle Table / River ── */
+#cashflow .cf-view-toggle { border-radius: 16px; margin: 0; }
+#cashflow .cf-view-toggle-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 8px; border-radius: 12px;
+}
+
+/* ══════════ KARTU PER HARI (pengganti tabel) ══════════ */
+#cfTableWrap .table-scroll-container { overflow: visible; margin: 14px 0 6px; }
+#cfTableWrap .table-scroll-container .table {
+    min-width: 0; margin: 0;
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+}
+/* baris judul kolom (Day / Income / Expense / Mood) — label sudah ada di dalam tiap kartu */
+#cfTableWrap .table > .table-row:first-child { display: none; }
+
+#cfTableWrap .table > .table-row:not(:first-child) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+    margin: 0;
+    min-height: 0;
+    padding: 10px 12px 12px;
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(30, 42, 56, 0.05);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+body.dark-mode #cfTableWrap .table > .table-row:not(:first-child) { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+@media (min-width: 640px) {
+    #cfTableWrap .table-scroll-container .table { grid-template-columns: 1fr 1fr; }
+}
+
+#cfTableWrap .table-row > .table-cell { overflow: visible; display: block; min-width: 0; }
+
+/* baris atas kartu: hari (kiri) + mood (kanan) */
+#cfTableWrap .table-row > .table-cell:nth-child(1) {
+    grid-column: 1 / -1; grid-row: 1; justify-self: start;
+    display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+    min-height: 34px;
+    font-size: 0.95em; font-weight: bold; letter-spacing: 0.08em;
+    color: var(--text-primary);
+}
+#cfTableWrap .table-row > .table-cell:nth-child(1) .icon-phase { width: 1.35em; height: 1.35em; flex-shrink: 0; }
+#cfTableWrap .table-row > .table-cell:nth-child(4) {
+    grid-column: 1 / -1; grid-row: 1; justify-self: end; max-width: 56%;
+    display: flex; align-items: center; justify-content: flex-end;
+}
+/* baris bawah kartu: Income (kiri) + Expense (kanan) */
+#cfTableWrap .table-row > .table-cell:nth-child(2) { grid-area: 2 / 1; }
+#cfTableWrap .table-row > .table-cell:nth-child(3) { grid-area: 2 / 2; }
+
+/* Hari ini */
+#cfTableWrap .table-row.cf-today {
+    border-color: var(--cf-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16), 0 8px 22px rgba(212, 175, 55, 0.12);
+}
+#cfTableWrap .table-row.cf-today > .table-cell:nth-child(1)::after {
+    content: 'Hari ini';
+    padding: 2px 9px; border-radius: 999px;
+    background: rgba(212, 175, 55, 0.18); color: #8a6d12;
+    font-size: 0.66em; font-weight: bold; letter-spacing: 0.04em; white-space: nowrap;
+}
+body.dark-mode #cfTableWrap .table-row.cf-today > .table-cell:nth-child(1)::after { color: #e8c864; }
+
+/* ── Kolom isian = satu kotak (label kecil + angka) ── */
+#cfTableWrap .cf-cell-wrap {
+    position: relative; display: block;
+    height: 58px;
+    border: 2px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-beige);
+    transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.12s ease-out;
+}
+#cfTableWrap .cf-cell-wrap:active { scale: 0.98; }
+#cfTableWrap .cf-cell-wrap:focus-within { border-color: var(--cf-gold); }
+#cfTableWrap .cf-cell-wrap::before {                  /* label kecil di dalam kotak */
+    position: absolute; left: 12px; top: 8px; z-index: 1;
+    font-size: 0.6em; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-tertiary); pointer-events: none;
+}
+#cfTableWrap .table-cell:nth-child(2) .cf-cell-wrap::before { content: 'Income'; }
+#cfTableWrap .table-cell:nth-child(3) .cf-cell-wrap::before { content: 'Expense'; }
+
+#cfTableWrap .cf-cell-wrap .cashflow-input {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; min-height: 0; box-sizing: border-box;
+    padding: 26px 6px 5px 12px;
+    border: 0; border-radius: 12px; outline: none;
+    background: transparent; box-shadow: none;
+    text-align: left; text-overflow: ellipsis;
+    font-size: 0.95em; font-weight: bold; font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+#cfTableWrap .cashflow-input::placeholder {
+    color: var(--text-tertiary); opacity: 1;
+    font-size: 0.74em; font-weight: normal; text-overflow: ellipsis;
+}
+
+/* kosong → kotak "tambah" bergaris putus-putus dengan tanda + */
+#cfTableWrap .cf-cell-wrap:has(.cashflow-input:placeholder-shown) { border-style: dashed; }
+#cfTableWrap .cf-cell-wrap:has(.cashflow-input:placeholder-shown)::after {
+    content: '+';
+    position: absolute; right: 8px; top: 6px;
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg-beige-dark); color: var(--text-secondary);
+    font-size: 1.05em; font-weight: bold; line-height: 1; pointer-events: none;
+}
+#cfTableWrap .cf-cell-wrap:has(.cashflow-input:placeholder-shown) .cf-history-btn { display: none; }
+
+/* terisi → warna sesuai arah uang */
+#cfTableWrap .table-cell:nth-child(2) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown)) {
+    border-color: color-mix(in srgb, var(--cf-income) 50%, transparent);
+    background: color-mix(in srgb, var(--cf-income) 10%, var(--bg-white));
+}
+#cfTableWrap .table-cell:nth-child(3) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown)) {
+    border-color: color-mix(in srgb, var(--cf-expense) 50%, transparent);
+    background: color-mix(in srgb, var(--cf-expense) 10%, var(--bg-white));
+}
+#cfTableWrap .table-cell:nth-child(2) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown))::before,
+#cfTableWrap .table-cell:nth-child(2) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown)) .cashflow-input { color: var(--cf-income); }
+#cfTableWrap .table-cell:nth-child(3) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown))::before,
+#cfTableWrap .table-cell:nth-child(3) .cf-cell-wrap:has(.cashflow-input:not(:placeholder-shown)) .cashflow-input { color: var(--cf-expense); }
+
+/* tombol riwayat (jam) di dalam kotak */
+#cfTableWrap .cf-history-btn {
+    position: absolute; right: 6px; top: 5px; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; padding: 0; border-radius: 9px;
+}
+
+/* ── Mood: pil kecil di kanan atas kartu ── */
+#cfTableWrap .big-goal-select[id$="-mood-btn"] {
+    display: inline-flex; align-items: center; gap: 6px;
+    width: auto; max-width: 100%; height: 34px; margin: 0; padding: 0 10px 0 12px;
+    border: 1.5px solid var(--border-color); border-radius: 999px;
+    background: var(--bg-beige); color: var(--text-primary);
+    font-family: Georgia, serif; font-size: 0.8em; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, border-color 0.2s ease;
+}
+#cfTableWrap .big-goal-select[id$="-mood-btn"]:active { scale: 0.96; }
+#cfTableWrap .big-goal-select[id$="-mood-btn"] > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cfTableWrap .big-goal-select[id$="-mood-btn"] > span:first-child:empty::before { content: 'Mood'; color: var(--text-tertiary); }
+#cfTableWrap .big-goal-select[id$="-mood-btn"] > span:last-child { display: inline-flex; opacity: 0.55; }
+
+/* ── Catatan kecil di bawah daftar hari ── */
+.cf-tip {
+    margin-top: 12px; padding: 10px 12px;
+    background: var(--bg-beige);
+    border-left: 3px solid #2A3F54; border-radius: 12px;
+    font-size: 0.8em; font-style: italic; line-height: 1.55; color: var(--text-secondary);
+}
+body.dark-mode .cf-tip { border-left-color: #90bce8; }
+
+/* ── Ringkasan total: Income & Expense berdampingan, Saved memanjang di bawahnya ── */
+#cashflow .total-row { background: transparent; padding: 0; margin-top: 14px; }
+#cashflow .total-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#cashflow .total-boxes > div {
+    position: relative; overflow: hidden;
+    padding: 12px 14px 12px 16px;
+    text-align: left;
+    border-radius: 18px;
+}
+#cashflow .total-boxes > div::before {               /* aksen warna di kiri */
+    content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0;
+}
+#cashflow .total-boxes > div:nth-child(1)::before { background: var(--cf-income); }
+#cashflow .total-boxes > div:nth-child(2)::before { background: var(--cf-expense); }
+#cashflow .total-boxes > div:nth-child(3)::before { background: var(--cf-gold); }
+#cashflow .total-boxes > div:nth-child(3) { grid-column: 1 / -1; padding-top: 14px; padding-bottom: 14px; }
+#cashflow .total-boxes .box-label {
+    margin-bottom: 4px; font-size: 0.68em; letter-spacing: 0.14em; color: var(--text-tertiary);
+}
+#cashflow .total-boxes > div > div:last-child { font-variant-numeric: tabular-nums; }
+#cashflow .total-boxes > div:nth-child(3) > div:last-child { font-size: 1.45em !important; }
+
+/* ── Kartu lain di halaman ini: lengkung yang sama ── */
+#cashflow .cf-monthly-strip { border-radius: 14px; }
+#cashflow .cf-budget-card   { border-radius: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+    #cfTableWrap .table-row, #cfTableWrap .cf-cell-wrap, .cf-week-step, .cf-week-today { transition: none; }
+}
