@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="css/19-visual-goals.css">
     <link rel="stylesheet" href="css/20-shell-floating.css">
     <link rel="stylesheet" href="css/21-cashflow-redesign.css">
+    <link rel="stylesheet" href="css/22-intention-redesign.css">
 </head>
 <body>
     <script>
@@ -1648,52 +1649,70 @@
                 <div class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-feather"></use></svg> Spend with Intention</div>
                 <p class="quote">Pause, breathe, and ask before you purchase</p>
                 
-                <div class="three-columns">
-                    <!-- NEEDS Column -->
-                    <div class="column-box">
-                        <div class="column-title">NEEDS</div>
-                        <p style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 10px; font-style: italic;">Essential purchases with mindful checklist</p>
-                        
+                <div class="three-columns intention-grid">
+                    <!-- NEEDS -->
+                    <div class="column-box intention-card intention-needs">
+                        <div class="intention-card-head">
+                            <span class="intention-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-check-circle"></use></svg></span>
+                            <div class="intention-card-titles">
+                                <div class="column-title">NEEDS</div>
+                                <p class="intention-card-sub">Essential purchases with mindful checklist</p>
+                            </div>
+                            <span class="intention-count is-zero" id="needsCount" aria-label="Jumlah item">0</span>
+                        </div>
+
                         <button class="intention-add-btn" onclick="openIntentionModal('needs')">
                             <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Add Essential Need
                         </button>
-                        
+
                         <div id="needsList" class="intention-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
                     
-                    <!-- WANTS Column -->
-                    <div class="column-box">
-                        <div class="column-title">WANTS</div>
-                        <p style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 10px; font-style: italic;">Wishlist with waiting period</p>
-                        
+                    <!-- WANTS -->
+                    <div class="column-box intention-card intention-wants">
+                        <div class="intention-card-head">
+                            <span class="intention-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-hourglass"></use></svg></span>
+                            <div class="intention-card-titles">
+                                <div class="column-title">WANTS</div>
+                                <p class="intention-card-sub">Wishlist with waiting period</p>
+                            </div>
+                            <span class="intention-count is-zero" id="wantsCount" aria-label="Jumlah item">0</span>
+                        </div>
+
                         <button class="intention-add-btn" onclick="openIntentionModal('wants')">
                             <svg class="icon" aria-hidden="true"><use href="#i-hourglass"></use></svg> Add to Wishlist
                         </button>
-                        
+
                         <div id="wantsList" class="intention-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
                     
-                    <!-- JOYS Column -->
-                    <div class="column-box">
-                        <div class="column-title">JOYS</div>
-                        <p style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 10px; font-style: italic;">Purchase journal with reflection</p>
-                        
+                    <!-- JOYS -->
+                    <div class="column-box intention-card intention-joys">
+                        <div class="intention-card-head">
+                            <span class="intention-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+                            <div class="intention-card-titles">
+                                <div class="column-title">JOYS</div>
+                                <p class="intention-card-sub">Purchase journal with reflection</p>
+                            </div>
+                            <span class="intention-count is-zero" id="joysCount" aria-label="Jumlah item">0</span>
+                        </div>
+
                         <button class="intention-add-btn" onclick="openIntentionModal('joys')">
                             <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Log Purchase
                         </button>
-                        
+
                         <div id="joysList" class="intention-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
                 </div>
                 
-                <div class="input-group" style="margin-top: 30px;">
-                    <label>Looking at my Needs, Wants, and Joys, how can I spend more intentionally next week?</label>
+                <div class="input-group intention-reflect">
+                    <label for="intentionReflection">Looking at my Needs, Wants, and Joys, how can I spend more intentionally next week?</label>
                     <textarea id="intentionReflection" maxlength="1000" placeholder="Renungkan apa yang benar-benar penting, lalu rencanakan dengan sadar..." oninput="debounced('intention', saveIntentionData)"></textarea>
                 </div>
             </div>

@@ -13,7 +13,7 @@
    Service worker TIDAK menyentuh data pengguna (localStorage): ia hanya
    menyimpan salinan berkas app (HTML, CSS, JS, ikon).
 ══════════════════════════════════════════════ */
-const VERSION = '17-2-24';
+const VERSION = '17-2-25';
 const CACHE   = 'moonbow-' + VERSION;
 const NETWORK_TIMEOUT_MS = 3000;   // batas tunggu normal sebelum memakai salinan
 const SLOW_TIMEOUT_MS    = 700;    // begitu jaringan terbukti lambat, berkas berikutnya tak perlu menunggu selama itu
@@ -47,6 +47,7 @@ const SHELL = [
     'css/19-visual-goals.css',
     'css/20-shell-floating.css',
     'css/21-cashflow-redesign.css',
+    'css/22-intention-redesign.css',
     'js/01-state-and-data.js',
     'js/02-reflection-prompts.js',
     'js/03-reflection-features.js',
