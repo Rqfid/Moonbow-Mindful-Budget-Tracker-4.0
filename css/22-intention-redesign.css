@@ -1,0 +1,263 @@
+/* ══════════════════════════════════════════════
+   SPEND WITH INTENTION — tata letak & UI yang lebih modern
+   Identitas dipertahankan: Georgia, palet navy / emas / teal / terakota, nada lembut
+   ("Pause, breathe, and ask before you purchase"), kotak "tambah" bergaris putus-putus.
+   Yang dirapikan:
+   • Kartu Needs / Wants / Joys tidak lagi punya tinggi minimum 200px — keadaan kosong cukup
+     satu baris, bukan ruang kosong besar.
+   • Tiap kartu punya "kepribadian": ikon, aksen warna (teal / emas / terakota) dan lencana
+     jumlah item di sudut kanan atas.
+   • Item jadi kartu ringan: nama + harga, chip kecil untuk meta, lencana status berwarna
+     (yang tadinya hanya cocok mode terang), bilah masa tunggu di Wants, bintang rating yang
+     bisa dibedakan antara terisi dan kosong di Joys.
+   • Ruang konten lebih lebar di HP (padding kontainer dirampingkan), dan di layar ≥760px
+     ketiga kartu berdampingan seperti papan.
+   Semua aturan dibatasi di #intention supaya halaman lain tidak terpengaruh.
+══════════════════════════════════════════════ */
+#intention {
+    --in-needs: #4d8f7c;  --in-needs-ink: #2f7766;
+    --in-wants: #d4af37;  --in-wants-ink: #8a6d12;
+    --in-joys:  #c9825f;  --in-joys-ink:  #b0623f;
+}
+body.dark-mode #intention {
+    --in-needs: #67c1a7;  --in-needs-ink: #7fd1b8;
+    --in-wants: #e0c25a;  --in-wants-ink: #e8c864;
+    --in-joys:  #e7956d;  --in-joys-ink:  #f0a47f;
+}
+
+/* ── Kontainer ── */
+#intention .section { padding: 20px 14px 18px; border-radius: 22px; }
+#intention .section-title { font-size: 1.4em; margin: 2px 0 6px 2px; }
+#intention .quote { margin: 0 0 16px 2px; text-align: left; }
+@media (min-width: 561px) {
+    #intention .section { padding: 26px 24px 22px; }
+}
+
+/* ── Susunan kartu: satu kolom di HP, tiga berdampingan di layar lebar ── */
+#intention .intention-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start;
+}
+@media (min-width: 760px) {
+    #intention .intention-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* kolom sempit: harga di bawah nama supaya nama tidak terpotong di tengah kata */
+    #intention .intention-item-header { flex-direction: column; align-items: flex-start; gap: 2px; }
+    #intention .intention-item-name { flex: 0 0 auto; width: 100%; }
+}
+
+/* ── Kartu kategori ── */
+#intention .intention-card {
+    --accent: var(--in-needs); --accent-ink: var(--in-needs-ink);
+    position: relative; overflow: hidden;
+    min-height: 0;
+    padding: 18px 14px 14px;
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(30, 42, 56, 0.05);
+}
+body.dark-mode #intention .intention-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+#intention .intention-wants { --accent: var(--in-wants); --accent-ink: var(--in-wants-ink); }
+#intention .intention-joys  { --accent: var(--in-joys);  --accent-ink: var(--in-joys-ink); }
+#intention .intention-card::before {                    /* garis aksen di tepi atas kartu */
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent);
+}
+
+.intention-card-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; gap: 12px;
+}
+.intention-card-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 42px; height: 42px; border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent-ink);
+    font-size: 1.3em;
+}
+#intention .column-title {
+    margin: 0; text-align: left;
+    font-size: 0.95em; letter-spacing: 0.16em;
+}
+.intention-card-sub {
+    margin: 2px 0 0;
+    font-size: 0.76em; font-style: italic; line-height: 1.45;
+    color: var(--text-secondary);
+}
+.intention-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 30px; height: 30px; padding: 0 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-ink);
+    font-size: 0.85em; font-weight: bold; font-variant-numeric: tabular-nums;
+}
+.intention-count.is-zero { background: var(--bg-beige-dark); color: var(--text-tertiary); }
+
+/* ── Tombol tambah ── */
+#intention .intention-add-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 46px;
+    margin: 14px 0 0; padding: 10px 12px;
+    background: var(--bg-beige);
+    border: 2px dashed color-mix(in srgb, var(--accent) 55%, var(--border-color));
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 0.9em;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease, border-color 0.2s ease;
+}
+#intention .intention-add-btn .icon { color: var(--accent-ink); }
+#intention .intention-add-btn:active {
+    transform: none; scale: 0.98;
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-beige));
+}
+
+/* ── Daftar & keadaan kosong ── */
+/* HP: daftar tumbuh mengikuti isi dan halaman yang digulir (tanpa kotak gulir di dalam kartu).
+   Layar lebar (tiga kolom seperti papan): tiap kolom boleh digulir sendiri. */
+#intention .intention-list {
+    margin-top: 12px; gap: 10px;
+    max-height: none; overflow: visible;
+}
+@media (min-width: 760px) {
+    #intention .intention-list { max-height: 560px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 4px; margin-left: -2px; margin-right: -2px; }
+}
+#intention .intention-list:has(> .intention-empty:only-child) { margin-top: 2px; }
+.intention-empty {
+    padding: 12px 8px 4px;
+    text-align: center;
+    font-size: 0.82em; font-style: italic;
+    color: var(--text-tertiary);
+}
+
+/* ── Item ── */
+#intention .intention-item {
+    padding: 12px 12px 10px;
+    background: var(--bg-beige);
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+}
+#intention .intention-item:active { transform: none; }            /* kartu bukan tombol: tidak perlu mengecil saat disentuh */
+#intention .intention-item.is-synced { opacity: 0.8; }
+#intention .intention-item-header { align-items: baseline; gap: 4px 10px; margin-bottom: 8px; flex-wrap: wrap; }
+#intention .intention-item-name {
+    flex: 1 1 110px; min-width: 0;
+    font-size: 0.98em; line-height: 1.3; overflow-wrap: break-word;   /* pecah kata hanya bila benar-benar tak muat */
+}
+#intention .intention-item-price {
+    color: var(--accent-ink);
+    font-size: 0.9em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+#intention .intention-item-meta {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0;
+}
+.intention-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-size: 0.74em; color: var(--text-secondary);
+}
+.intention-chip.worth.good { color: var(--in-needs-ink); border-color: color-mix(in srgb, var(--in-needs) 45%, transparent); background: color-mix(in srgb, var(--in-needs) 10%, var(--bg-white)); }
+.intention-chip.worth.bad  { color: var(--in-joys-ink);  border-color: color-mix(in srgb, var(--in-joys) 45%, transparent);  background: color-mix(in srgb, var(--in-joys) 10%, var(--bg-white)); }
+
+/* lencana status (warna mengikuti tema, bukan hanya mode terang) */
+#intention .intention-item-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 10px; padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.76em; font-weight: bold;
+}
+#intention .intention-item-status.waiting  { background: color-mix(in srgb, var(--in-wants) 18%, transparent); color: var(--in-wants-ink); }
+#intention .intention-item-status.ready,
+#intention .intention-item-status.approved { background: color-mix(in srgb, var(--in-needs) 16%, transparent); color: var(--in-needs-ink); }
+#intention .intention-item-status.approved-tap {
+    background: color-mix(in srgb, var(--in-needs) 14%, transparent); color: var(--in-needs-ink);
+    border: 1.5px dashed color-mix(in srgb, var(--in-needs) 70%, transparent);
+    -webkit-tap-highlight-color: transparent;
+}
+#intention .intention-item-status.synced { background: var(--bg-beige-dark); color: var(--text-tertiary); opacity: 1; }
+
+/* bilah masa tunggu (Wants) */
+.intention-wait {
+    height: 6px; margin-top: 8px; overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--in-wants) 18%, transparent);
+}
+.intention-wait > span {
+    display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--in-wants), #f4c542);
+}
+
+/* rating bintang (Joys) */
+#intention .intention-rating { gap: 2px; margin: 0 0 8px; font-size: 1.05em; }
+.intention-star { color: var(--text-tertiary); opacity: 0.4; }
+.intention-star.on { fill: #F4C542; stroke: #d4af37; color: #d4af37; opacity: 1; }
+
+/* catatan (Joys) */
+.intention-note {
+    margin-top: 8px; padding: 8px 10px;
+    background: var(--bg-white);
+    border-left: 3px solid var(--in-joys);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.82em; font-style: italic; line-height: 1.5;
+    color: var(--text-secondary); overflow-wrap: anywhere;
+}
+
+/* tombol aksi item: pil ringan, rata kanan */
+#intention .intention-item-actions {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px;
+    margin-top: 10px; padding-top: 9px;
+    border-top: 1px solid var(--border-color);
+}
+#intention .intention-item-btn {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    background: transparent;
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 0.75em;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.12s ease-out, background-color 0.2s ease;
+}
+#intention .intention-item-btn.primary { border-color: var(--in-wants); color: var(--in-wants-ink); }
+/* Hapus: tombol teks tanpa bingkai di kiri (tidak menyaingi aksi utama di kanan) */
+#intention .intention-item-btn.danger {
+    order: -1; margin-right: auto;
+    padding-left: 4px; padding-right: 8px;
+    border-color: transparent; color: var(--in-joys-ink);
+    display: inline-flex; align-items: center; gap: 5px;
+}
+#intention .intention-item-btn:active  { transform: none; scale: 0.95; background: var(--bg-beige-dark); }
+
+/* ── Kartu refleksi ── */
+#intention .intention-reflect {
+    margin-top: 18px; padding: 16px 14px 14px;
+    background: var(--bg-beige);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+}
+#intention .intention-reflect label {
+    display: block; margin: 0 0 12px; padding-left: 12px;
+    border-left: 3px solid #d4af37;
+    font-size: 0.95em; font-style: italic; line-height: 1.55;
+    color: var(--text-primary);
+}
+#intention .intention-reflect textarea {
+    min-height: 120px; padding: 12px 14px;
+    border-radius: 14px; background: var(--bg-white);
+    line-height: 1.65;
+}
+#intention .intention-reflect textarea:focus { border-color: #d4af37; outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    #intention .intention-add-btn, #intention .intention-item-btn { transition: none; }
+}
+
+/* ── Modal tambah item (Needs / Wants / Joys): judul tidak lagi menabrak tombol tutup ── */
+.intention-modal-header h3 {
+    padding: 0 38px;
+    font-size: 1.2em; line-height: 1.3;
+}
