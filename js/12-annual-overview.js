@@ -421,7 +421,7 @@ function syncCashFlowToAnnual() {
             updateCfSyncStatus(year, monthly);
             moonAlert('✅ ' + active.length + ' bulan berhasil di-sync dari Cash Flow!', 'success');
         },
-        { title: '<svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg> Sinkronkan Cash Flow <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg> Annual?', okLabel: 'Sinkron' }
+        { icon: '<svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>', title: 'Sinkronkan Cash Flow → Annual?', okLabel: 'Sinkron' }
     );
 }
 

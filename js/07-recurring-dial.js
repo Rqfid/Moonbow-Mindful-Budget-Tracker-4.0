@@ -298,7 +298,7 @@ function applyAllTemplates() {
             closeRecurringModal();
             moonAlert('✅ Semua template berhasil di-load!', 'success');
         },
-        { title: '<svg class="icon" aria-hidden="true"><use href="#i-repeat"></use></svg> Load All Templates?', okLabel: 'Load' }
+        { icon: '<svg class="icon" aria-hidden="true"><use href="#i-repeat"></use></svg>', title: 'Load All Templates?', okLabel: 'Load' }
     );
 }
 
@@ -332,9 +332,17 @@ let currentJoysRating = 3;
 function loadIntentionData() {
     const saved = localStorage.getItem('moonbow_intention');
     if (saved) {
-        window.intentionData = JSON.parse(saved);
-        renderIntentionLists();
+        try { window.intentionData = JSON.parse(saved); } catch (e) { /* data rusak → mulai dari kosong */ }
     }
+    // Bentuk data dipastikan lengkap (cadangan lama / data rusak tidak boleh membuat halaman gagal digambar)
+    const d = window.intentionData || {};
+    window.intentionData = Object.assign({}, d, {
+        needs: Array.isArray(d.needs) ? d.needs : [],
+        wants: Array.isArray(d.wants) ? d.wants : [],
+        joys:  Array.isArray(d.joys)  ? d.joys  : []
+    });
+    // Selalu digambar — termasuk saat masih kosong, supaya keterangan "belum ada" dan lencana jumlah tampil
+    renderIntentionLists();
 }
 
 // Save intention data to localStorage
@@ -530,16 +538,34 @@ function renderIntentionLists() {
     renderJoysList();
 }
 
+/* ── Spend with Intention: tampilan kartu ──
+   Dulu setiap kartu punya tinggi minimum 200px sehingga keadaan kosong menyisakan ruang besar yang
+   mubazir, harga memakai pemisah koma (Rp 1,250,000) padahal bagian lain app memakai titik,
+   bintang rating terisi & kosong sama persis, dan catatan/pemicu di Joys ditampilkan tanpa di-escape
+   (kunci mentah seperti "need" / teks bebas user langsung masuk ke HTML). */
+function _intIcon(id, extra) {
+    return '<svg class="icon' + (extra ? ' ' + extra : '') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+}
+function _intPrice(n) { return 'Rp ' + (parseFloat(n) || 0).toLocaleString('id-ID'); }
+function _intEmpty(text) { return '<div class="intention-empty">' + text + '</div>'; }
+function _intSetCount(id, n) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = n;
+    el.classList.toggle('is-zero', n === 0);
+}
+
 // Render NEEDS list
 function renderNeedsList() {
     const container = document.getElementById('needsList');
     const items = window.intentionData.needs;
-    
+    _intSetCount('needsCount', items.length);
+
     if (items.length === 0) {
-        container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-tertiary); font-style: italic;">No items yet</div>';
+        container.innerHTML = _intEmpty('Belum ada kebutuhan yang dicek.');
         return;
     }
-    
+
     container.innerHTML = items.map(item => {
         const isWant     = item.type === 'want';
         const isApproved = item.approved;
@@ -547,30 +573,29 @@ function renderNeedsList() {
 
         let badgeHtml = '';
         if (isSynced) {
-            badgeHtml = `<div class="intention-item-status synced"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg> Synced to CF</div>`;
+            badgeHtml = `<div class="intention-item-status synced">${_intIcon('i-check-circle')} Synced to CF</div>`;
         } else if (isApproved) {
-            badgeHtml = `<div class="intention-item-status approved-tap" onclick="syncNeedToCashFlow(${item.id})" title="Tap untuk catat ke Cash Flow"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg> Approved — tap to sync</div>`;
+            badgeHtml = `<div class="intention-item-status approved-tap" role="button" tabindex="0" onclick="syncNeedToCashFlow(${item.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" title="Tap untuk catat ke Cash Flow">${_intIcon('i-check-circle')} Approved — tap to sync</div>`;
         } else {
-            badgeHtml = `<div class="intention-item-status waiting"><svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg> Review Needed</div>`;
+            badgeHtml = `<div class="intention-item-status waiting">${_intIcon('i-pause')} Review Needed</div>`;
         }
 
         return `
-                    <div class="intention-item">
-                        <div class="intention-item-header">
-                            <div class="intention-item-name">${escapeHTML(item.name)}</div>
-                            <div class="intention-item-price">Rp ${item.price.toLocaleString('en-US')}</div>
-                        </div>
-                        <div class="intention-item-meta">
-                            ${item.type === 'need' ? '<svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg> Essential' : '<svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Want'} | 
-                            ${item.afford === 'yes' ? '<svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> Affordable' : '<svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"></use></svg> Costly'}
-                        </div>
-                        ${badgeHtml}
-                        <div class="intention-item-actions">
-                            ${isWant && !isSynced ? `<button class="intention-item-btn primary" onclick="moveNeedToWishlist(${item.id})">Move to Wishlist</button>` : ''}
-                            <button class="intention-item-btn danger" onclick="deleteIntentionItem('needs', ${item.id})">Delete</button>
-                        </div>
-                    </div>
-                `;
+            <div class="intention-item${isSynced ? ' is-synced' : ''}">
+                <div class="intention-item-header">
+                    <div class="intention-item-name">${escapeHTML(item.name)}</div>
+                    <div class="intention-item-price">${_intPrice(item.price)}</div>
+                </div>
+                <div class="intention-item-meta">
+                    <span class="intention-chip">${item.type === 'need' ? _intIcon('i-check-circle') + ' Essential' : _intIcon('i-target') + ' Want'}</span>
+                    <span class="intention-chip">${item.afford === 'yes' ? _intIcon('i-wallet') + ' Affordable' : _intIcon('i-triangle-alert') + ' Costly'}</span>
+                </div>
+                ${badgeHtml}
+                <div class="intention-item-actions">
+                    ${isWant && !isSynced ? `<button class="intention-item-btn primary" onclick="moveNeedToWishlist(${item.id})">Move to Wishlist</button>` : ''}
+                    <button class="intention-item-btn danger" onclick="deleteIntentionItem('needs', ${item.id})">${_intIcon('i-trash-2')} Delete</button>
+                </div>
+            </div>`;
     }).join('');
 }
 
@@ -578,85 +603,98 @@ function renderNeedsList() {
 function renderWantsList() {
     const container = document.getElementById('wantsList');
     const items = window.intentionData.wants;
-    
+    _intSetCount('wantsCount', items.length);
+
     if (items.length === 0) {
-        container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-tertiary); font-style: italic;">No items yet</div>';
+        container.innerHTML = _intEmpty('Wishlist masih kosong.');
         updateWantsBadge();
         return;
     }
-    
+
     const now = new Date();
-    
+
     container.innerHTML = items.map(item => {
         const addedDate = new Date(item.addedDate);
         const readyDate = new Date(addedDate);
         readyDate.setDate(readyDate.getDate() + item.waitingPeriod);
-        
+
         const daysLeft = Math.ceil((readyDate - now) / (1000 * 60 * 60 * 24));
         const isReady = daysLeft <= 0;
-        
+        // Seberapa jauh masa tunggu sudah berjalan (bilah tipis di bawah status)
+        const total = Math.max(1, parseInt(item.waitingPeriod) || 1);
+        const pct = isReady ? 100 : Math.max(4, Math.min(100, Math.round((total - daysLeft) / total * 100)));
+        const priority = item.priority === 'high' ? _intIcon('i-flame') + ' High'
+                       : item.priority === 'medium' ? _intIcon('i-pin') + ' Medium'
+                       : _intIcon('i-bed') + ' Low';
+
         return `
-                    <div class="intention-item">
-                        <div class="intention-item-header">
-                            <div class="intention-item-name">${escapeHTML(item.name)}</div>
-                            <div class="intention-item-price">Rp ${item.price.toLocaleString('en-US')}</div>
-                        </div>
-                        <div class="intention-item-meta">
-                            ${item.priority === 'high' ? '<svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg> High' : item.priority === 'medium' ? '<svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Medium' : '<svg class="icon" aria-hidden="true"><use href="#i-bed"></use></svg> Low'} Priority
-                        </div>
-                        <div class="intention-item-status ${isReady ? 'ready' : 'waiting'}">
-                            ${isReady ? '<svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg> Ready to decide!' : `<svg class="icon" aria-hidden="true"><use href="#i-hourglass"></use></svg> ${daysLeft} days left`}
-                        </div>
-                        ${isReady ? `
-                            <div class="intention-item-actions">
-                                <button class="intention-item-btn primary" onclick="buyWantItem(${item.id})">Buy Now</button>
-                                <button class="intention-item-btn" onclick="extendWaitItem(${item.id})">Wait More</button>
-                                <button class="intention-item-btn danger" onclick="deleteIntentionItem('wants', ${item.id})">Remove</button>
-                            </div>
-                        ` : `
-                            <div class="intention-item-actions">
-                                <button class="intention-item-btn danger" onclick="deleteIntentionItem('wants', ${item.id})">Remove</button>
-                            </div>
-                        `}
+            <div class="intention-item">
+                <div class="intention-item-header">
+                    <div class="intention-item-name">${escapeHTML(item.name)}</div>
+                    <div class="intention-item-price">${_intPrice(item.price)}</div>
+                </div>
+                <div class="intention-item-meta">
+                    <span class="intention-chip">${priority} Priority</span>
+                </div>
+                <div class="intention-item-status ${isReady ? 'ready' : 'waiting'}">
+                    ${isReady ? _intIcon('i-check-circle') + ' Ready to decide!' : _intIcon('i-hourglass') + ` ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}
+                </div>
+                <div class="intention-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+                ${isReady ? `
+                    <div class="intention-item-actions">
+                        <button class="intention-item-btn primary" onclick="buyWantItem(${item.id})">Buy Now</button>
+                        <button class="intention-item-btn" onclick="extendWaitItem(${item.id})">Wait More</button>
+                        <button class="intention-item-btn danger" onclick="deleteIntentionItem('wants', ${item.id})">${_intIcon('i-trash-2')} Remove</button>
                     </div>
-                `;
+                ` : `
+                    <div class="intention-item-actions">
+                        <button class="intention-item-btn danger" onclick="deleteIntentionItem('wants', ${item.id})">${_intIcon('i-trash-2')} Remove</button>
+                    </div>
+                `}
+            </div>`;
     }).join('');
 
     // ③ Keep sidebar badge in sync
     updateWantsBadge();
 }
 
-// Render JOYS list  
+// Render JOYS list
 function renderJoysList() {
     const container = document.getElementById('joysList');
     const items = window.intentionData.joys;
-    
+    _intSetCount('joysCount', items.length);
+
     if (items.length === 0) {
-        container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-tertiary); font-style: italic;">Belum ada catatan</div>';
+        container.innerHTML = _intEmpty('Belum ada catatan pembelian.');
         return;
     }
-    
+
     container.innerHTML = items.map(item => {
-        const stars = '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'.repeat(item.rating) + '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'.repeat(5 - item.rating);
-        const worthIcon = item.worth === 'yes' ? '<svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>' : item.worth === 'no' ? '<svg class="icon" aria-hidden="true"><use href="#i-circle-x"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-brain"></use></svg>';
-        
+        const rating = Math.max(0, Math.min(5, parseInt(item.rating) || 0));
+        const stars = _intIcon('i-star', 'intention-star on').repeat(rating) + _intIcon('i-star', 'intention-star off').repeat(5 - rating);
+        const worthIcon = item.worth === 'yes' ? _intIcon('i-check-circle') : item.worth === 'no' ? _intIcon('i-circle-x') : _intIcon('i-brain');
+        const worthText = item.worth === 'yes' ? 'Worth it' : item.worth === 'no' ? 'Regret' : 'Unsure';
+        const worthCls  = item.worth === 'yes' ? 'good' : item.worth === 'no' ? 'bad' : '';
+        // Pemicu: tampilkan ikon + label ramah, bukan kunci mentah ("need", "fomo", …)
+        const opt = (typeof TRIGGER_OPTIONS !== 'undefined') ? TRIGGER_OPTIONS.find(o => o.value === item.trigger) : null;
+        const triggerHtml = opt ? opt.emoji + ' ' + escapeHTML(opt.label) : escapeHTML(item.trigger || 'Other');
+
         return `
-                    <div class="intention-item">
-                        <div class="intention-item-header">
-                            <div class="intention-item-name">${escapeHTML(item.name)}</div>
-                            <div class="intention-item-price">Rp ${item.price.toLocaleString('en-US')}</div>
-                        </div>
-                        <div class="intention-rating">${stars}</div>
-                        <div class="intention-item-meta">
-                            ${worthIcon} ${item.worth === 'yes' ? 'Worth it' : item.worth === 'no' ? 'Regret' : 'Unsure'} | 
-                            Trigger: ${item.trigger}
-                        </div>
-                        ${item.notes ? `<div style="font-size: 0.85em; margin-top: 8px; font-style: italic; color: var(--text-secondary);">"${item.notes}"</div>` : ''}
-                        <div class="intention-item-actions">
-                            <button class="intention-item-btn danger" onclick="deleteIntentionItem('joys', ${item.id})">Delete</button>
-                        </div>
-                    </div>
-                `;
+            <div class="intention-item">
+                <div class="intention-item-header">
+                    <div class="intention-item-name">${escapeHTML(item.name)}</div>
+                    <div class="intention-item-price">${_intPrice(item.price)}</div>
+                </div>
+                <div class="intention-rating" role="img" aria-label="Rating ${rating} dari 5">${stars}</div>
+                <div class="intention-item-meta">
+                    <span class="intention-chip worth ${worthCls}">${worthIcon} ${worthText}</span>
+                    <span class="intention-chip">${triggerHtml}</span>
+                </div>
+                ${item.notes ? `<div class="intention-note">“${escapeHTML(item.notes)}”</div>` : ''}
+                <div class="intention-item-actions">
+                    <button class="intention-item-btn danger" onclick="deleteIntentionItem('joys', ${item.id})">${_intIcon('i-trash-2')} Delete</button>
+                </div>
+            </div>`;
     }).join('');
 }
 

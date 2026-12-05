@@ -9,10 +9,36 @@ const _moonDialog  = () => document.getElementById('moonDialog');
 let _moonCallback  = null;
 let _moonPromptMode = false;
 
+/* Teks dialog & toast tetap dipasang sebagai TEKS (aman untuk nama item buatan user), tapi potongan ikon
+   bawaan Moonbow — <svg class="icon" aria-hidden="true"><use href="#i-…"></use></svg> — diubah menjadi
+   ikon sungguhan. Sebelumnya markup itu tampil sebagai kode mentah di judul dialog. Hanya pola ikon yang
+   persis cocok yang diubah; HTML lain apa pun tetap tampil sebagai tulisan biasa dan tidak pernah dijalankan. */
+const _MOON_ICON_RE = /<svg class="icon[a-z -]*" aria-hidden="true"><use href="#i-[a-z0-9-]+"><\/use><\/svg>/g;
+
+function _moonRichText(el, str) {
+    el.textContent = '';
+    str = String(str == null ? '' : str);
+    let last = 0, m;
+    _MOON_ICON_RE.lastIndex = 0;
+    while ((m = _MOON_ICON_RE.exec(str)) !== null) {
+        if (m.index > last) el.appendChild(document.createTextNode(str.slice(last, m.index)));
+        const tpl = document.createElement('template');
+        tpl.innerHTML = m[0];                                   // aman: cocok persis dengan pola ikon tepercaya
+        el.appendChild(tpl.content.firstChild);
+        last = m.index + m[0].length;
+    }
+    if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+}
+
+// Untuk atribut seperti placeholder yang tidak bisa memuat ikon: buang markup ikon, rapikan spasi
+function _moonPlainText(str) {
+    return String(str == null ? '' : str).replace(_MOON_ICON_RE, '').replace(/\s{2,}/g, ' ').trim();
+}
+
 function _moonOpen(icon, title, msg, actions, promptMode) {
     document.getElementById('moonDialogIcon').innerHTML  = icon;
-    document.getElementById('moonDialogTitle').textContent = title;
-    document.getElementById('moonDialogMsg').textContent   = msg;
+    _moonRichText(document.getElementById('moonDialogTitle'), title);
+    _moonRichText(document.getElementById('moonDialogMsg'), msg);
     const inp = document.getElementById('moonDialogInput');
     inp.style.display = promptMode ? 'block' : 'none';
     inp.value = '';
@@ -53,14 +79,15 @@ function moonAlert(msg, type) {
     const wrap = document.getElementById('moonToastWrap');
     const t = document.createElement('div');
     t.className = 'moon-toast ' + (type || '');
-    t.textContent = msg;
+    _moonRichText(t, msg);
     wrap.appendChild(t);
     setTimeout(() => t.remove(), 3200);
 }
 
 function moonConfirm(msg, onOk, opts) {
     opts = opts || {};
-    const icon  = opts.danger ? '<svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>';
+    // opts.icon: ikon khusus untuk dialog ini (ditaruh di slot ikon, bukan di dalam judul)
+    const icon  = opts.icon || (opts.danger ? '<svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>');
     const title = opts.title  || 'Yakin?';
     const okLbl = opts.okLabel || 'Ya';
     const okCls = opts.danger  ? 'danger' : 'primary';
@@ -71,7 +98,7 @@ function moonConfirm(msg, onOk, opts) {
 }
 
 function moonPrompt(msg, placeholder, onOk) {
-    document.getElementById('moonDialogInput').placeholder = placeholder || '';
+    document.getElementById('moonDialogInput').placeholder = _moonPlainText(placeholder || '');
     _moonOpen('<svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>', 'Masukkan nilai', msg, [
         { label: 'Batal', cls: '', fn: _moonClose },
         { label: 'Simpan', cls: 'gold', fn: function() {

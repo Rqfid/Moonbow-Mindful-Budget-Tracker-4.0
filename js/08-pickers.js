@@ -112,7 +112,7 @@ function selectMoodFromPicker(value) {
 function addCustomMoodFromPicker() {
     const day = _moodPickerDay;
     closeMoodPicker();
-    moonPrompt('Masukkan emoji mood-mu', 'misal: 😎 <svg class="icon" aria-hidden="true"><use href="#i-rainbow"></use></svg> <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>', function(customEmoji) {
+    moonPrompt('Masukkan emoji mood-mu', 'misal: 😎 🌈 ✨', function(customEmoji) {
         if (customEmoji && customEmoji.trim() !== '') {
             setMoodValue(day, customEmoji.trim());
             onCashFlowInput();
